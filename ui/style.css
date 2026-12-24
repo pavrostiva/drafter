@@ -98,6 +98,7 @@ body.side #side { width: var(--sw); opacity: 1; visibility: visible; transition:
 #page { position: relative; flex: 1; min-width: 0; background: var(--bg); }
 #editor { position: absolute; inset: 0; }
 #editor.swap { animation: fade .18s var(--ease); }
+#editor .cm-editor, #editor .cm-editor.cm-focused, #editor .cm-scroller, #editor .cm-content, #editor .cm-content:focus, #editor .cm-content:focus-visible { outline: none !important; box-shadow: none; }
 #editor .cm-editor { height: 100%; background: transparent; color: var(--fg); outline: 0; }
 #editor .cm-scroller { overflow-y: scroll; font: var(--size)/1.8 var(--font); }
 #editor .cm-content { padding: 12px 22px 30px; caret-color: var(--accent); min-height: 100%; }
