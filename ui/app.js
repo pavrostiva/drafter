@@ -1184,35 +1184,3 @@ start();
 
 // The page itself never scrolls; only the note does. Undo any programmatic scroll of the window.
 window.addEventListener('scroll', () => { document.scrollingElement.scrollTop = 0; document.scrollingElement.scrollLeft = 0; }, true);
-
-/* ---------- layout diagnostics (F12) ---------- */
-
-let diagTimer = null;
-function diagText() {
-  const r = (el) => { if (!el) return 'none'; const b = el.getBoundingClientRect(); return `${Math.round(b.left)},${Math.round(b.top)} ${Math.round(b.width)}x${Math.round(b.height)}`; };
-  const sc = editorEl.querySelector('.cm-scroller');
-  const vv = window.visualViewport;
-  return [
-    `inner ${innerWidth}x${innerHeight}  outer ${outerWidth}x${outerHeight}  dpr ${devicePixelRatio}`,
-    `screen ${screen.width}x${screen.height}  visualViewport ${vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) + ' @' + Math.round(vv.offsetTop) : 'n/a'}`,
-    `html ${r(document.documentElement)}  body ${r(document.body)}`,
-    `main ${r(document.querySelector('main'))}  page ${r($('page'))}`,
-    `editor ${r(editorEl)}  scroller ${r(sc)}`,
-    sc ? `scrollTop ${Math.round(sc.scrollTop)}  scrollHeight ${sc.scrollHeight}  clientHeight ${sc.clientHeight}` : '',
-    `page scroll ${document.scrollingElement.scrollTop}  chars ${editor.length}`,
-  ].join('\n');
-}
-function toggleDiag() {
-  let box = document.getElementById('diag');
-  if (box) { box.remove(); clearInterval(diagTimer); body.classList.remove('diag'); return; }
-  box = document.createElement('pre');
-  box.id = 'diag';
-  document.body.append(box);
-  body.classList.add('diag');
-  const tick = () => { box.textContent = diagText(); };
-  tick();
-  diagTimer = setInterval(tick, 300);
-}
-window.addEventListener('keydown', (e) => {
-  if (e.code === 'F12' || (e.ctrlKey && e.shiftKey && e.code === 'F9')) { e.preventDefault(); toggleDiag(); }
-}, true);
