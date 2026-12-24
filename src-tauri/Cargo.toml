@@ -2,7 +2,7 @@
 name = "drafter"
 version = "1.0.0"
 description = "A minimal autosaving notepad"
-authors = ["mealshot"]
+authors = ["pavrostiva"]
 edition = "2021"
 
 [lib]
