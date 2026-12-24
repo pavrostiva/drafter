@@ -140,7 +140,37 @@ impl Store {
         Ok(())
     }
 
-    /// Newest first. Without a query only the head of each file is read.
+    /// Creation time in ms: parsed from the name, else the file's birth time.
+    pub fn created(&self, name: &str) -> Result<i64, String> {
+        let file = self.path(name)?;
+        if let Some(c) = created_from_name(name) {
+            return Ok(c);
+        }
+        let meta = fs::metadata(&file).map_err(|e| e.to_string())?;
+        Ok(meta.created().or_else(|_| meta.modified()).map(ms).unwrap_or(0))
+    }
+
+    /// Moves every `.txt` note into `to` (rename, falling back to copy + delete).
+    pub fn move_notes_to(&self, to: &Path) -> Result<(), String> {
+        fs::create_dir_all(to).map_err(|e| e.to_string())?;
+        for ent in fs::read_dir(&self.dir).map_err(|e| e.to_string())?.flatten() {
+            let name = ent.file_name().to_string_lossy().to_string();
+            if !ent.metadata().map(|m| m.is_file()).unwrap_or(false) || !is_txt(&name) {
+                continue;
+            }
+            let target = to.join(&name);
+            if target.exists() {
+                continue; // never overwrite a note that is already there
+            }
+            if fs::rename(ent.path(), &target).is_err() {
+                fs::copy(ent.path(), &target).map_err(|e| e.to_string())?;
+                fs::remove_file(ent.path()).map_err(|e| e.to_string())?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Newest first (by creation date). Without a query only the head of each file is read.
     pub fn list(&self, query: &str) -> Result<Vec<NoteInfo>, String> {
         let q = query.trim().to_lowercase();
         let mut out = Vec::new();
@@ -174,7 +204,7 @@ impl Store {
             };
             out.push(NoteInfo { name, preview, mtime, created });
         }
-        out.sort_by(|a, b| b.mtime.cmp(&a.mtime));
+        out.sort_by(|a, b| b.created.cmp(&a.created).then(b.mtime.cmp(&a.mtime)));
         Ok(out)
     }
 }
@@ -233,6 +263,30 @@ mod tests {
         s.save(&n, "  \n").unwrap();
         s.drop_if_empty(&n).unwrap();
         assert!(!s.exists(&n).unwrap());
+    }
+
+    #[test]
+    fn moves_notes_without_overwriting() {
+        let (_d, s) = store();
+        let target = tempfile::tempdir().unwrap();
+        let a = s.create();
+        s.save(&a, "one").unwrap();
+        fs::write(target.path().join("keep.txt"), "x").unwrap();
+        fs::write(s.dir().join("keep.txt"), "y").unwrap();
+        s.move_notes_to(target.path()).unwrap();
+        assert_eq!(fs::read_to_string(target.path().join(&a)).unwrap(), "one");
+        assert_eq!(fs::read_to_string(target.path().join("keep.txt")).unwrap(), "x");
+        assert!(!s.exists(&a).unwrap());
+    }
+
+    #[test]
+    fn created_comes_from_the_name_and_sorts_the_list() {
+        let (d, s) = store();
+        fs::write(d.path().join("2026-01-02 10-00-00.txt"), "newer").unwrap();
+        fs::write(d.path().join("2026-01-01 10-00-00.txt"), "older").unwrap();
+        let l = s.list("").unwrap();
+        assert_eq!(l[0].preview, "newer");
+        assert_eq!(s.created("2026-01-01 10-00-00.txt").unwrap(), l[1].created);
     }
 
     #[test]

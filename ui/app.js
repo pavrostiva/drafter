@@ -6,33 +6,63 @@ const invoke = T.core.invoke;
 const LANG = (navigator.language || 'en').toLowerCase().startsWith('ru') ? 'ru' : 'en';
 const I18N = {
   ru: {
-    search: 'Поиск', newNote: 'Новая заметка (Ctrl+T)', list: 'Список заметок (Ctrl+O)',
-    saved: 'Сохранено', empty: 'Пустая заметка', none: 'Ничего не найдено', del: 'В корзину',
-    folder: 'Открыть папку', find: 'Найти', thisNote: 'В заметке', allNotes: 'Во всех', noMatches: 'Нет совпадений', today: 'Сегодня', yesterday: 'Вчера', week: 'Предыдущие 7 дней',
+    search: 'Поиск', newNote: 'Новая заметка', list: 'Список заметок', settings: 'Настройки',
+    empty: 'Пустая заметка', none: 'Ничего не найдено', del: 'В корзину',
+    find: 'Найти', thisNote: 'В заметке', allNotes: 'Во всех', noMatches: 'Нет совпадений',
+    today: 'Сегодня', yesterday: 'Вчера', week: 'Предыдущие 7 дней',
+    sTitle: 'Настройки', sFolder: 'Папка заметок', sChange: 'Изменить…', sOpen: 'Открыть',
+    sMove: 'Перенести существующие заметки', sView: 'Вид', sChars: 'Показывать число символов сверху',
+    sSize: 'Размер текста', sFont: 'Шрифт', sFontPh: 'Системный', sKeys: 'Горячие клавиши', sReset: 'Сбросить',
+    pressKeys: 'Нажмите клавиши…', used: 'Уже занято', needMod: 'Нужен Ctrl или Alt', chars: 'симв.',
+    a_newNote: 'Новая заметка', a_toggleList: 'Список заметок', a_find: 'Поиск в заметке',
+    a_findAll: 'Поиск по всем заметкам', a_nextNote: 'Следующая заметка', a_prevNote: 'Предыдущая заметка',
+    pickFolder: 'Папка для заметок',
   },
   en: {
-    search: 'Search', newNote: 'New note (Ctrl+T)', list: 'Notes (Ctrl+O)',
-    saved: 'Saved', empty: 'Empty note', none: 'Nothing found', del: 'Move to Recycle Bin',
-    folder: 'Open folder', find: 'Find', thisNote: 'This note', allNotes: 'All notes', noMatches: 'No results', today: 'Today', yesterday: 'Yesterday', week: 'Previous 7 days',
+    search: 'Search', newNote: 'New note', list: 'Notes', settings: 'Settings',
+    empty: 'Empty note', none: 'Nothing found', del: 'Move to Recycle Bin',
+    find: 'Find', thisNote: 'This note', allNotes: 'All notes', noMatches: 'No results',
+    today: 'Today', yesterday: 'Yesterday', week: 'Previous 7 days',
+    sTitle: 'Settings', sFolder: 'Notes folder', sChange: 'Change…', sOpen: 'Open',
+    sMove: 'Move existing notes', sView: 'View', sChars: 'Show character count in the header',
+    sSize: 'Text size', sFont: 'Font', sFontPh: 'System default', sKeys: 'Shortcuts', sReset: 'Reset',
+    pressKeys: 'Press keys…', used: 'Already used', needMod: 'Needs Ctrl or Alt', chars: 'chars',
+    a_newNote: 'New note', a_toggleList: 'Notes list', a_find: 'Find in note',
+    a_findAll: 'Search all notes', a_nextNote: 'Next note', a_prevNote: 'Previous note',
+    pickFolder: 'Notes folder',
   },
 }[LANG];
 
+// Shortcuts are stored as physical keys (KeyboardEvent.code), so they work on any layout.
+const DEFAULT_KEYS = {
+  newNote: 'Ctrl+KeyT',
+  toggleList: 'Ctrl+KeyO',
+  find: 'Ctrl+KeyF',
+  findAll: 'Ctrl+Shift+KeyF',
+  nextNote: 'Ctrl+Tab',
+  prevNote: 'Ctrl+Shift+Tab',
+};
+const ACTIONS = Object.keys(DEFAULT_KEYS);
+const FIXED_KEYS = ['Ctrl+KeyS', 'Ctrl+Comma', 'Ctrl+Equal', 'Ctrl+Minus', 'Ctrl+Digit0', 'Ctrl+NumpadAdd', 'Ctrl+NumpadSubtract'];
+
 const $ = (id) => document.getElementById(id);
 const editor = $('editor'), listEl = $('list'), search = $('search');
+const body = document.body;
 
-let cur = null;          // name of the open note
+let cur = null;
 let dirty = false;
 let timer = null;
-let savedTimer = null;
 let queue = Promise.resolve();
 let info = { state: {} };
-let items = [];          // last rendered list
-let ready = false;
+let items = [];
 let animateNext = false;
+let keys = { ...DEFAULT_KEYS };
 
-const setState = (patch) => invoke('set_state', { patch });
+const setState = (patch) => { Object.assign(info.state, patch); return invoke('set_state', { patch }); };
+const isNarrow = () => window.matchMedia('(max-width: 640px)').matches;
+const sideOpen = () => body.classList.contains('side');
 
-/* ---------- saving ---------- */
+/* ---------- saving (silent) ---------- */
 
 function persist() {
   if (!cur || !dirty) return queue;
@@ -40,7 +70,6 @@ function persist() {
   dirty = false;
   queue = queue
     .then(() => invoke('save_note', { name, text }))
-    .then(flashSaved)
     .catch((e) => { dirty = true; console.error(e); });
   return queue;
 }
@@ -56,24 +85,17 @@ function flush() {
   return persist();
 }
 
-function flashSaved() {
-  const el = $('saved');
-  el.textContent = I18N.saved;
-  el.classList.add('on');
-  clearTimeout(savedTimer);
-  savedTimer = setTimeout(() => el.classList.remove('on'), 1100);
-}
-
 /* ---------- formatting ---------- */
 
+const loc = navigator.language;
 const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 const DAY = 86400000;
-const fmtTime = new Intl.DateTimeFormat(navigator.language, { hour: '2-digit', minute: '2-digit' });
-const fmtDay = new Intl.DateTimeFormat(navigator.language, { day: 'numeric', month: 'short' });
-const fmtDayYear = new Intl.DateTimeFormat(navigator.language, { day: 'numeric', month: 'short', year: 'numeric' });
-const fmtMonth = new Intl.DateTimeFormat(navigator.language, { month: 'long' });
-const fmtMonthYear = new Intl.DateTimeFormat(navigator.language, { month: 'long', year: 'numeric' });
-const fmtFull = new Intl.DateTimeFormat(navigator.language, { dateStyle: 'long', timeStyle: 'short' });
+const fmtTime = new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit' });
+const fmtDay = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short' });
+const fmtDayYear = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtMonth = new Intl.DateTimeFormat(loc, { month: 'long' });
+const fmtMonthYear = new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric' });
+const fmtFull = new Intl.DateTimeFormat(loc, { dateStyle: 'long', timeStyle: 'short' });
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function groupOf(ts) {
@@ -89,6 +111,25 @@ function metaOf(ts) {
   const now = new Date(), d = new Date(ts);
   const day = d.getFullYear() === now.getFullYear() ? fmtDay.format(d) : fmtDayYear.format(d);
   return `${day}, ${fmtTime.format(d)}`;
+}
+
+/** 842 -> "842", 1234 -> "1.2K", 61000 -> "61K", 1.3 million -> "1.3M" */
+function compact(n) {
+  const trim = (v) => String(Math.round(v * 10) / 10).replace(/\.0$/, '');
+  if (n < 1000) return String(n);
+  if (n < 10000) return trim(n / 1000) + 'K';
+  if (n < 1e6) return Math.round(n / 1000) + 'K';
+  return trim(n / 1e6) + 'M';
+}
+
+let charsFrame = 0;
+function updateChars() {
+  const el = $('chars');
+  const on = !!info.state.showChars;
+  el.hidden = !on;
+  if (!on) return;
+  cancelAnimationFrame(charsFrame);
+  charsFrame = requestAnimationFrame(() => { el.textContent = `${compact(editor.value.length)} ${I18N.chars}`; });
 }
 
 /* ---------- list ---------- */
@@ -110,7 +151,7 @@ async function refreshList() {
   let group = null, idx = 0;
   const frag = document.createDocumentFragment();
   for (const it of items) {
-    const g = groupOf(it.mtime);
+    const g = groupOf(it.created);
     if (g !== group) {
       group = g;
       const h = document.createElement('div');
@@ -128,14 +169,14 @@ async function refreshList() {
     t.textContent = it.preview || I18N.empty;
     const m = document.createElement('span');
     m.className = 'm';
-    m.textContent = metaOf(it.mtime);
+    m.textContent = metaOf(it.created);
     const x = document.createElement('span');
     x.className = 'x';
     x.title = I18N.del;
     x.innerHTML = '<svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>';
     x.addEventListener('click', (e) => { e.stopPropagation(); remove(it.name); });
     b.append(t, m, x);
-    b.addEventListener('click', () => openNote(it.name));
+    b.addEventListener('click', () => { openNote(it.name); if (isNarrow()) setSidebar(false); });
     frag.append(b);
   }
   listEl.append(frag);
@@ -145,22 +186,21 @@ async function refreshList() {
 
 /* ---------- notes ---------- */
 
-function showTitle(ts) {
-  $('title').textContent = ts ? fmtFull.format(new Date(ts)) : '';
-}
-
-function createdOf(name) {
-  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2})-(\d{2})-(\d{2})/.exec(name);
-  return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : null;
-}
-
 function swapAnim() {
   editor.classList.remove('swap');
   void editor.offsetWidth;
   editor.classList.add('swap');
 }
 
-async function openNote(name, { caretEnd = true } = {}) {
+// The header shows when the note was created, never when it was last edited.
+async function showTitle(name) {
+  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2})-(\d{2})-(\d{2})/.exec(name);
+  let ts = m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : null;
+  if (ts == null) ts = await invoke('note_created', { name }).catch(() => Date.now());
+  if (name === cur) $('title').textContent = fmtFull.format(new Date(ts));
+}
+
+async function openNote(name) {
   if (name === cur) { editor.focus(); return; }
   await flush();
   const prev = cur;
@@ -169,14 +209,13 @@ async function openNote(name, { caretEnd = true } = {}) {
   editor.value = await invoke('read_note', { name });
   dirty = false;
   swapAnim();
-  showTitle(createdOf(name) || Date.now());
+  showTitle(name);
+  updateChars();
   setState({ lastNote: name });
   editor.focus();
-  if (caretEnd) {
-    editor.setSelectionRange(editor.value.length, editor.value.length);
-    editor.scrollTop = editor.scrollHeight;
-  }
-  if (document.body.classList.contains('side')) refreshList();
+  editor.setSelectionRange(editor.value.length, editor.value.length);
+  editor.scrollTop = editor.scrollHeight;
+  if (sideOpen()) refreshList();
   if (findOpen) updateFind(false);
 }
 
@@ -195,7 +234,7 @@ async function remove(name) {
   if (name === cur) {
     cur = null;
     const rest = (await invoke('list_notes', { query: '' })).filter((n) => n.name !== name);
-    if (rest.length) await openNote(rest[0].name); else await openNote(await invoke('create_note'));
+    await openNote(rest.length ? rest[0].name : await invoke('create_note'));
   }
   refreshList();
 }
@@ -207,10 +246,10 @@ async function cycle(dir) {
   await openNote(all[(i + dir + all.length) % all.length].name);
 }
 
-/* ---------- sidebar & font ---------- */
+/* ---------- sidebar ---------- */
 
 function setSidebar(on, focusSearch = false) {
-  document.body.classList.toggle('side', on);
+  body.classList.toggle('side', on);
   setState({ sidebar: on });
   if (on) {
     animateNext = true;
@@ -219,17 +258,28 @@ function setSidebar(on, focusSearch = false) {
   } else {
     search.value = '';
     editor.focus();
-    setTimeout(() => { if (!document.body.classList.contains('side')) listEl.textContent = ''; }, 260);
+    setTimeout(() => { if (!sideOpen()) listEl.textContent = ''; }, 260);
   }
 }
 
-function setFont(px) {
-  px = Math.max(11, Math.min(36, px));
-  document.documentElement.style.setProperty('--size', px + 'px');
-  info.state.fontSize = px;
-  setState({ fontSize: px });
-}
+/* ---------- text size / font ---------- */
+
 const fontSize = () => info.state.fontSize || 16;
+
+function applyFont() {
+  const root = document.documentElement.style;
+  root.setProperty('--size', fontSize() + 'px');
+  const fam = (info.state.fontFamily || '').trim().replace(/["\\;{}]/g, '');
+  if (fam) root.setProperty('--font', `"${fam}", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif`);
+  else root.removeProperty('--font');
+}
+
+function setFont(px) {
+  px = Math.max(11, Math.min(36, Math.round(px)));
+  setState({ fontSize: px });
+  applyFont();
+  $('sSize').value = px;
+}
 
 /* ---------- find in note ---------- */
 
@@ -265,8 +315,7 @@ function updateFind(jump = true) {
   }
   if (!matches.length) mi = -1;
   else if (jump) {
-    const from = editor.selectionStart;
-    mi = matches.findIndex((p) => p >= from);
+    mi = matches.findIndex((p) => p >= editor.selectionStart);
     if (mi < 0) mi = 0;
   } else mi = Math.min(Math.max(mi, 0), matches.length - 1);
   $('count').textContent = !q.value ? '' : matches.length ? `${mi + 1} / ${matches.length}` : I18N.noMatches;
@@ -278,7 +327,7 @@ function revealCurrent() {
   const m = hl.querySelector('mark.cur');
   if (!m) return;
   const top = m.offsetTop, h = editor.clientHeight;
-  if (top < editor.scrollTop + 30 || top > editor.scrollTop + h - 60) {
+  if (top < editor.scrollTop + 40 || top > editor.scrollTop + h - 60) {
     editor.scrollTo({ top: Math.max(0, top - h / 3), behavior: 'smooth' });
   }
 }
@@ -295,9 +344,8 @@ function openFind() {
   const sel = editor.value.slice(editor.selectionStart, editor.selectionEnd);
   if (sel && !sel.includes('\n')) q.value = sel;
   findOpen = true;
-  const f = $('find');
-  f.classList.add('open');
-  f.setAttribute('aria-hidden', 'false');
+  $('find').classList.add('open');
+  $('find').setAttribute('aria-hidden', 'false');
   q.focus();
   q.select();
   updateFind();
@@ -326,7 +374,7 @@ function findInAllNotes() {
 q.addEventListener('input', () => updateFind());
 q.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { e.preventDefault(); stepFind(e.shiftKey ? -1 : 1); }
-  else if (e.key === 'Escape') { e.preventDefault(); closeFind(); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeFind(); }
 });
 $('prev').addEventListener('click', () => stepFind(-1));
 $('next').addEventListener('click', () => stepFind(1));
@@ -335,9 +383,168 @@ $('scopeAll').addEventListener('click', findInAllNotes);
 $('scopeNote').addEventListener('click', () => q.focus());
 editor.addEventListener('scroll', () => { hl.scrollTop = editor.scrollTop; });
 
+/* ---------- shortcuts ---------- */
+
+function comboOf(e) {
+  const m = [];
+  if (e.ctrlKey || e.metaKey) m.push('Ctrl');
+  if (e.altKey) m.push('Alt');
+  if (e.shiftKey) m.push('Shift');
+  return [...m, e.code].join('+');
+}
+
+const CODE_NAMES = { Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Space: 'Space', Escape: 'Esc' };
+function pretty(combo) {
+  return combo.split('+').map((p) => CODE_NAMES[p] || p.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad/, 'Num ')).join(' + ');
+}
+
+const ACTION_FN = {
+  newNote: () => newNote(),
+  toggleList: () => setSidebar(!sideOpen()),
+  find: () => openFind(),
+  findAll: () => setSidebar(true, true),
+  nextNote: () => cycle(1),
+  prevNote: () => cycle(-1),
+};
+
+window.addEventListener('keydown', (e) => {
+  if (recording) return;
+  if (e.key === 'Process' || e.isComposing) return;
+  const combo = comboOf(e);
+
+  if (settingsOpen) {
+    if (e.key === 'Escape') { e.preventDefault(); closeSettings(); }
+    return;
+  }
+  const action = ACTIONS.find((a) => keys[a] === combo);
+  if (action) { e.preventDefault(); ACTION_FN[action](); return; }
+
+  if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && e.target === editor) {
+    e.preventDefault();
+    document.execCommand('insertText', false, '\t');
+  } else if (combo === 'Ctrl+KeyS') { e.preventDefault(); flush(); }
+  else if (combo === 'Ctrl+Comma') { e.preventDefault(); openSettings(); }
+  else if (combo === 'Ctrl+Equal' || combo === 'Ctrl+NumpadAdd' || combo === 'Ctrl+Shift+Equal') { e.preventDefault(); setFont(fontSize() + 1); }
+  else if (combo === 'Ctrl+Minus' || combo === 'Ctrl+NumpadSubtract') { e.preventDefault(); setFont(fontSize() - 1); }
+  else if (combo === 'Ctrl+Digit0') { e.preventDefault(); setFont(16); }
+  else if (e.key === 'Escape' && findOpen) closeFind();
+  else if (e.key === 'Escape' && sideOpen() && e.target !== search) setSidebar(false);
+  // Browser shortcuts that make no sense in a notepad.
+  else if (['F3', 'F5', 'F7', 'F12'].includes(e.code)) e.preventDefault();
+  else if ((e.ctrlKey || e.metaKey) && ['KeyR', 'KeyP', 'KeyU', 'KeyG', 'KeyJ', 'KeyL', 'KeyH', 'KeyD'].includes(e.code)) e.preventDefault();
+  else if ((e.ctrlKey || e.metaKey) && e.shiftKey && ['KeyI', 'KeyR', 'KeyC', 'KeyJ'].includes(e.code)) e.preventDefault();
+}, true);
+
+/* ---------- settings ---------- */
+
+let settingsOpen = false;
+let recording = null;
+
+function renderKeyRows() {
+  const box = $('keyRows');
+  box.textContent = '';
+  for (const a of ACTIONS) {
+    const row = document.createElement('div');
+    row.className = 'krow';
+    const label = document.createElement('span');
+    label.textContent = I18N['a_' + a];
+    const btn = document.createElement('button');
+    btn.className = 'kbtn';
+    btn.textContent = pretty(keys[a]);
+    btn.addEventListener('click', () => startRecording(a, btn));
+    row.append(label, btn);
+    box.append(row);
+  }
+}
+
+function startRecording(action, btn) {
+  stopRecording();
+  btn.classList.remove('bad');
+  btn.classList.add('rec');
+  btn.textContent = I18N.pressKeys;
+  const onKey = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (['ControlLeft', 'ControlRight', 'ShiftLeft', 'ShiftRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight'].includes(e.code)) return;
+    if (e.code === 'Escape') return stopRecording();
+    const combo = comboOf(e);
+    const hasMod = e.ctrlKey || e.metaKey || e.altKey;
+    const isF = /^F\d+$/.test(e.code);
+    const clash = ACTIONS.find((a) => a !== action && keys[a] === combo) || (FIXED_KEYS.includes(combo) ? 'fixed' : null);
+    if (!hasMod && !isF) return flashBad(btn, I18N.needMod);
+    if (clash) return flashBad(btn, I18N.used);
+    keys[action] = combo;
+    setState({ keys });
+    stopRecording();
+  };
+  recording = { onKey };
+  window.addEventListener('keydown', onKey, true);
+}
+
+function flashBad(btn, msg) {
+  btn.classList.add('bad');
+  btn.textContent = msg;
+}
+
+function stopRecording() {
+  if (!recording) return;
+  window.removeEventListener('keydown', recording.onKey, true);
+  recording = null;
+  renderKeyRows();
+}
+
+function openSettings() {
+  if (settingsOpen) return;
+  settingsOpen = true;
+  closeFind(false);
+  $('sPath').textContent = info.dir;
+  $('sErr').textContent = '';
+  $('sChars').checked = !!info.state.showChars;
+  $('sSize').value = fontSize();
+  $('sFont').value = info.state.fontFamily || '';
+  renderKeyRows();
+  $('settings').classList.add('open');
+  $('settings').setAttribute('aria-hidden', 'false');
+}
+
+function closeSettings() {
+  stopRecording();
+  settingsOpen = false;
+  $('settings').classList.remove('open');
+  $('settings').setAttribute('aria-hidden', 'true');
+  editor.focus();
+}
+
+async function changeFolder() {
+  $('sErr').textContent = '';
+  const picked = await T.dialog.open({ directory: true, multiple: false, defaultPath: info.dir, title: I18N.pickFolder });
+  if (!picked || picked === info.dir) return;
+  try {
+    await flush();
+    info.dir = await invoke('set_notes_dir', { path: picked, moveExisting: $('sMove').checked });
+    $('sPath').textContent = info.dir;
+    // The open note may have moved: reopen the most recent one.
+    cur = null;
+    const all = await invoke('list_notes', { query: '' });
+    await openNote(all.length ? all[0].name : await invoke('create_note'));
+  } catch (e) {
+    $('sErr').textContent = String(e);
+  }
+}
+
+$('gear').addEventListener('click', openSettings);
+$('sClose').addEventListener('click', closeSettings);
+$('settings').addEventListener('mousedown', (e) => { if (e.target === $('settings')) closeSettings(); });
+$('sChange').addEventListener('click', changeFolder);
+$('sOpen').addEventListener('click', () => invoke('open_folder'));
+$('sChars').addEventListener('change', (e) => { setState({ showChars: e.target.checked }); updateChars(); });
+$('sSize').addEventListener('change', (e) => setFont(+e.target.value || 16));
+$('sFont').addEventListener('change', (e) => { setState({ fontFamily: e.target.value.trim() }); applyFont(); });
+$('sKeysReset').addEventListener('click', () => { keys = { ...DEFAULT_KEYS }; setState({ keys }); renderKeyRows(); });
+
 /* ---------- input ---------- */
 
-editor.addEventListener('input', () => { schedule(); if (findOpen) updateFind(false); });
+editor.addEventListener('input', () => { schedule(); updateChars(); if (findOpen) updateFind(false); });
 editor.addEventListener('blur', flush);
 window.addEventListener('blur', flush);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
@@ -347,42 +554,18 @@ editor.addEventListener('wheel', (e) => {
   setFont(fontSize() + (e.deltaY < 0 ? 1 : -1));
 }, { passive: false });
 
-$('toggle').addEventListener('click', () => setSidebar(!document.body.classList.contains('side')));
+$('toggle').addEventListener('click', () => setSidebar(!sideOpen()));
 $('new').addEventListener('click', newNote);
-$('folder').addEventListener('click', () => invoke('open_folder'));
 
 let searchTimer = null;
 search.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(refreshList, 120); });
 search.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { search.value = ''; refreshList(); editor.focus(); }
-  else if (e.key === 'Enter' && items[0]) openNote(items[0].name);
-});
-
-window.addEventListener('keydown', (e) => {
-  const k = e.key.toLowerCase();
-  const ctrl = e.ctrlKey || e.metaKey;
-  if (e.key === 'Tab' && !ctrl && e.target === editor) {
-    e.preventDefault();
-    document.execCommand('insertText', false, '\t');
-  } else if (ctrl && k === 't') { e.preventDefault(); newNote(); }
-  else if (ctrl && k === 'o') { e.preventDefault(); setSidebar(!document.body.classList.contains('side')); }
-  else if (ctrl && e.shiftKey && k === 'f') { e.preventDefault(); setSidebar(true, true); }
-  else if (ctrl && k === 'f') { e.preventDefault(); openFind(); }
-  else if (ctrl && k === 's') { e.preventDefault(); flush(); }
-  else if (ctrl && e.key === 'Tab') { e.preventDefault(); cycle(e.shiftKey ? -1 : 1); }
-  else if (ctrl && (e.key === '=' || e.key === '+')) { e.preventDefault(); setFont(fontSize() + 1); }
-  else if (ctrl && e.key === '-') { e.preventDefault(); setFont(fontSize() - 1); }
-  else if (ctrl && e.key === '0') { e.preventDefault(); setFont(16); }
-  else if (e.key === 'Escape' && findOpen) closeFind();
-  else if (e.key === 'Escape' && document.body.classList.contains('side') && e.target !== search) setSidebar(false);
-  // Browser shortcuts that make no sense in a notepad.
-  else if (e.key === 'F5' || e.key === 'F3' || e.key === 'F7' || e.key === 'F12') e.preventDefault();
-  else if (ctrl && ['r', 'p', 'u', 'g', 'j', 'l'].includes(k)) e.preventDefault();
-  else if (ctrl && e.shiftKey && ['i', 'r', 'c', 'j'].includes(k)) e.preventDefault();
+  else if (e.key === 'Enter' && items[0]) { openNote(items[0].name); if (isNarrow()) setSidebar(false); }
 });
 
 window.addEventListener('contextmenu', (e) => {
-  if (e.target !== editor && e.target !== search) e.preventDefault();
+  if (e.target !== editor && e.target !== search && !(e.target instanceof HTMLInputElement)) e.preventDefault();
 });
 
 /* ---------- start / quit ---------- */
@@ -397,26 +580,37 @@ T.event.listen('flush-and-quit', async () => {
 });
 
 async function start() {
-  editor.placeholder = '';
   search.placeholder = I18N.search;
-  $('new').title = I18N.newNote;
-  $('toggle').title = I18N.list;
-  $('folder').textContent = I18N.folder;
   q.placeholder = I18N.find;
+  $('new').title = `${I18N.newNote}`;
+  $('toggle').title = I18N.list;
+  $('gear').title = I18N.settings;
   $('scopeNote').textContent = I18N.thisNote;
   $('scopeAll').textContent = I18N.allNotes;
+  $('sTitle').textContent = I18N.sTitle;
+  $('sFolder').textContent = I18N.sFolder;
+  $('sChange').textContent = I18N.sChange;
+  $('sOpen').textContent = I18N.sOpen;
+  $('sMoveLbl').textContent = I18N.sMove;
+  $('sView').textContent = I18N.sView;
+  $('sCharsLbl').textContent = I18N.sChars;
+  $('sSizeLbl').textContent = I18N.sSize;
+  $('sFontLbl').textContent = I18N.sFont;
+  $('sFont').placeholder = I18N.sFontPh;
+  $('sKeys').textContent = I18N.sKeys;
+  $('sKeysReset').textContent = I18N.sReset;
 
   info = await invoke('init');
-  $('ver').textContent = 'v' + info.version;
-  $('folder').title = info.dir;
-  document.documentElement.style.setProperty('--size', fontSize() + 'px');
-  if (info.state.sidebar) { document.body.classList.add('side'); refreshList(); }
-  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('no-anim')));
+  keys = { ...DEFAULT_KEYS, ...(info.state.keys || {}) };
+  $('ver').textContent = 'Drafter v' + info.version;
+  applyFont();
+  updateChars();
+  if (info.state.sidebar) { body.classList.add('side'); refreshList(); }
+  requestAnimationFrame(() => requestAnimationFrame(() => body.classList.remove('no-anim')));
 
   const last = info.state.lastNote;
   if (last && (await invoke('note_exists', { name: last }).catch(() => false))) await openNote(last);
   else await openNote(await invoke('create_note'));
-  ready = true;
   invoke('ready');
 }
 

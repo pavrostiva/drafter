@@ -23,10 +23,13 @@
 | 🪟 **No tabs** | One note on screen. Everything else sits on disk and costs no memory. |
 | 🍎 **Notes-style sidebar** | Text previews, groups by day and month, search. Hide it completely whenever you like. |
 | 🔍 **Smart find** | `Ctrl+F` searches inside the note. One click widens it to all notes. |
-| 🌗 **Follows Windows** | Light and dark theme, system font, soft rounded corners, quick smooth animations. |
+| 🌗 **Follows Windows** | Light and dark theme, one seamless surface with no borders, soft rounded corners, quick smooth animations. Shrinks to a tiny window. |
+| ⚙️ **Settings** | Pick your notes folder, rebind any shortcut, change text size and font, show a compact character count (`842`, `1.2K`, `61K`) — handy for LLM context. |
 | 🗑️ **Safe delete** | Removed notes go to the Recycle Bin. Empty notes disappear on their own. |
 
 ## ⌨️ Shortcuts
+
+Defaults — every one of them can be changed in **Settings** (`Ctrl` + `,`). Shortcuts follow the physical key, so they work on any keyboard layout.
 
 | Keys | Action |
 | --- | --- |
@@ -36,7 +39,7 @@
 | `Ctrl` + `Shift` + `F` | Search all notes |
 | `Ctrl` + `Tab` / `Ctrl` + `Shift` + `Tab` | Next / previous note |
 | `Ctrl` + `+` / `-` / `0`, `Ctrl` + wheel | Text size |
-| `Esc` | Close find or the list |
+| `Esc` | Close find, the list or settings |
 
 No menu bar, no stray browser shortcuts getting in the way.
 
