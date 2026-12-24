@@ -24,12 +24,13 @@ Download `Drafter-Setup-x.y.z.exe` from the [latest release](../../releases/late
 | Ctrl + O | Show or hide the list |
 | Ctrl + F | Find in the note |
 | Ctrl + Shift + F | Search all notes |
+| Ctrl + P | Keep the window on top of others |
 | Ctrl + Tab | Next note |
 | Ctrl + Shift + Tab | Previous note |
 | Ctrl + `+` / `-` / `0` | Text size |
 | Ctrl + `,` | Settings |
 
-The first six can be changed in settings. They are bound to physical keys, so they work with any keyboard layout.
+The first seven can be changed in settings. They are bound to physical keys, so they work with any keyboard layout.
 
 ## Settings
 

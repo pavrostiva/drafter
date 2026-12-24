@@ -15,7 +15,7 @@ const I18N = {
     sSize: 'Размер текста', sFont: 'Шрифт', sFontPh: 'Системный', sFontFind: 'Найти шрифт', sUpd: 'Обновления', check: 'Проверить', checking: 'Проверяю…', upToDate: 'Установлена последняя версия', newVer: 'Доступна версия', install: 'Обновить', downloading: 'Скачиваю…', updFail: 'Не удалось проверить', sAuto: 'Проверять при запуске', sKeys: 'Горячие клавиши', sReset: 'Сбросить',
     pressKeys: 'Нажмите клавиши…', used: 'Уже занято', needMod: 'Нужен Ctrl или Alt', chars: 'симв.',
     a_newNote: 'Новая заметка', a_toggleList: 'Список заметок', a_find: 'Поиск в заметке',
-    a_findAll: 'Поиск по всем заметкам', a_nextNote: 'Следующая заметка', a_prevNote: 'Предыдущая заметка',
+    a_findAll: 'Поиск по всем заметкам', a_nextNote: 'Следующая заметка', a_prevNote: 'Предыдущая заметка', a_pin: 'Поверх всех окон', pin: 'Поверх всех окон', unpin: 'Открепить',
     pickFolder: 'Папка для заметок',
   },
   en: {
@@ -28,7 +28,7 @@ const I18N = {
     sSize: 'Text size', sFont: 'Font', sFontPh: 'System default', sFontFind: 'Find a font', sUpd: 'Updates', check: 'Check now', checking: 'Checking…', upToDate: 'You have the latest version', newVer: 'Version available:', install: 'Update', downloading: 'Downloading…', updFail: 'Could not check', sAuto: 'Check on startup', sKeys: 'Shortcuts', sReset: 'Reset',
     pressKeys: 'Press keys…', used: 'Already used', needMod: 'Needs Ctrl or Alt', chars: 'chars',
     a_newNote: 'New note', a_toggleList: 'Notes list', a_find: 'Find in note',
-    a_findAll: 'Search all notes', a_nextNote: 'Next note', a_prevNote: 'Previous note',
+    a_findAll: 'Search all notes', a_nextNote: 'Next note', a_prevNote: 'Previous note', a_pin: 'Keep on top', pin: 'Keep on top', unpin: 'Unpin',
     pickFolder: 'Notes folder',
   },
 }[LANG];
@@ -41,6 +41,7 @@ const DEFAULT_KEYS = {
   findAll: 'Ctrl+Shift+KeyF',
   nextNote: 'Ctrl+Tab',
   prevNote: 'Ctrl+Shift+Tab',
+  pin: 'Ctrl+KeyP',
 };
 const ACTIONS = Object.keys(DEFAULT_KEYS);
 const FIXED_KEYS = ['Ctrl+KeyS', 'Ctrl+Comma', 'Ctrl+Equal', 'Ctrl+Minus', 'Ctrl+Digit0', 'Ctrl+NumpadAdd', 'Ctrl+NumpadSubtract'];
@@ -245,6 +246,15 @@ async function cycle(dir) {
   await openNote(all[(i + dir + all.length) % all.length].name);
 }
 
+/* ---------- pin on top ---------- */
+
+function setPinned(on) {
+  $('pin').classList.toggle('on', on);
+  $('pin').title = on ? I18N.unpin : I18N.pin;
+  setState({ pinned: on });
+  invoke('set_pinned', { pinned: on });
+}
+
 /* ---------- sidebar ---------- */
 
 function setSidebar(on, focusSearch = false) {
@@ -404,6 +414,7 @@ const ACTION_FN = {
   findAll: () => setSidebar(true, true),
   nextNote: () => cycle(1),
   prevNote: () => cycle(-1),
+  pin: () => setPinned(!info.state.pinned),
 };
 
 window.addEventListener('keydown', (e) => {
@@ -635,6 +646,7 @@ editor.addEventListener('wheel', (e) => {
 
 $('toggle').addEventListener('click', () => setSidebar(!sideOpen()));
 $('new').addEventListener('click', newNote);
+$('pin').addEventListener('click', () => setPinned(!info.state.pinned));
 
 let searchTimer = null;
 search.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(refreshList, 120); });
@@ -685,6 +697,7 @@ async function start() {
   keys = { ...DEFAULT_KEYS, ...(info.state.keys || {}) };
   applyFont();
   updateChars();
+  if (info.state.pinned) setPinned(true); else $('pin').title = I18N.pin;
   if (info.state.sidebar) { body.classList.add('side'); refreshList(); }
   requestAnimationFrame(() => requestAnimationFrame(() => body.classList.remove('no-anim')));
 

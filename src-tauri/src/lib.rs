@@ -216,6 +216,12 @@ async fn install_update(app: AppHandle, url: String) -> Result<(), String> {
     Ok(())
 }
 
+/// Keeps the window above all others (the pin button).
+#[tauri::command]
+fn set_pinned(window: tauri::WebviewWindow, pinned: bool) {
+    let _ = window.set_always_on_top(pinned);
+}
+
 /// Called by the page once the first note is on screen: avoids a blank white flash.
 #[tauri::command]
 fn ready(window: tauri::WebviewWindow) {
@@ -255,8 +261,8 @@ fn paint_frame(window: &tauri::Window) {
 #[cfg(windows)]
 fn hide_title_icon(window: &tauri::Window) {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        GetWindowLongPtrW, SetWindowLongPtrW, SetWindowPos, GWL_EXSTYLE, SWP_FRAMECHANGED, SWP_NOACTIVATE,
-        SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, WS_EX_DLGMODALFRAME,
+        CreateIcon, GetWindowLongPtrW, SendMessageW, SetWindowLongPtrW, SetWindowPos, GWL_EXSTYLE, ICON_SMALL,
+        SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, WM_SETICON, WS_EX_DLGMODALFRAME,
     };
     let Ok(hwnd) = window.hwnd() else { return };
     unsafe {
@@ -272,6 +278,13 @@ fn hide_title_icon(window: &tauri::Window) {
             0,
             SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE,
         );
+        // Also give the title bar a fully transparent small icon (the taskbar uses the large one).
+        let and_mask = [0xffu8; 32];
+        let xor_bits = [0u8; 32];
+        let blank = CreateIcon(std::ptr::null_mut(), 16, 16, 1, 1, and_mask.as_ptr(), xor_bits.as_ptr());
+        if !blank.is_null() {
+            SendMessageW(h, WM_SETICON, ICON_SMALL as usize, blank as isize);
+        }
     }
 }
 
@@ -324,7 +337,7 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
-            init, set_state, list_fonts, check_update, install_update, set_notes_dir, note_created, list_notes, read_note, create_note, save_note, note_exists,
+            init, set_state, set_pinned, list_fonts, check_update, install_update, set_notes_dir, note_created, list_notes, read_note, create_note, save_note, note_exists,
             drop_if_empty, trash_note, open_folder, ready, quit
         ])
         .run(tauri::generate_context!())

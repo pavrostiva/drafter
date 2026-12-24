@@ -19,6 +19,7 @@ const mock = () => {
     core: { invoke: async (cmd, a = {}) => {
       calls.push([cmd, a]);
       switch (cmd) {
+        case 'set_pinned': return null;
         case 'init': return { state: { sidebar: true, lastNote: '2026-12-24 16-08-51.txt' }, version: '1.0.1', dir: 'C:\\Users\\me\\Documents\\Drafter' };
         case 'set_state': case 'ready': case 'drop_if_empty': case 'open_folder': return null;
         case 'list_fonts': return ['Arial', 'Cambria', 'Consolas', 'Georgia', 'Segoe UI', 'Times New Roman', 'Verdana'];
