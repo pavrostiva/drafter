@@ -8,12 +8,12 @@ const I18N = {
   ru: {
     search: 'Поиск', newNote: 'Новая заметка (Ctrl+T)', list: 'Список заметок (Ctrl+O)',
     saved: 'Сохранено', empty: 'Пустая заметка', none: 'Ничего не найдено', del: 'В корзину',
-    folder: 'Открыть папку', today: 'Сегодня', yesterday: 'Вчера', week: 'Предыдущие 7 дней',
+    folder: 'Открыть папку', find: 'Найти', thisNote: 'В заметке', allNotes: 'Во всех', noMatches: 'Нет совпадений', today: 'Сегодня', yesterday: 'Вчера', week: 'Предыдущие 7 дней',
   },
   en: {
     search: 'Search', newNote: 'New note (Ctrl+T)', list: 'Notes (Ctrl+O)',
     saved: 'Saved', empty: 'Empty note', none: 'Nothing found', del: 'Move to Recycle Bin',
-    folder: 'Open folder', today: 'Today', yesterday: 'Yesterday', week: 'Previous 7 days',
+    folder: 'Open folder', find: 'Find', thisNote: 'This note', allNotes: 'All notes', noMatches: 'No results', today: 'Today', yesterday: 'Yesterday', week: 'Previous 7 days',
   },
 }[LANG];
 
@@ -28,6 +28,7 @@ let queue = Promise.resolve();
 let info = { state: {} };
 let items = [];          // last rendered list
 let ready = false;
+let animateNext = false;
 
 const setState = (patch) => invoke('set_state', { patch });
 
@@ -104,7 +105,9 @@ async function refreshList() {
     listEl.append(n);
     return;
   }
-  let group = null;
+  listEl.classList.toggle('anim', animateNext);
+  animateNext = false;
+  let group = null, idx = 0;
   const frag = document.createDocumentFragment();
   for (const it of items) {
     const g = groupOf(it.mtime);
@@ -113,11 +116,13 @@ async function refreshList() {
       const h = document.createElement('div');
       h.className = 'group';
       h.textContent = g;
+      h.style.setProperty('--i', Math.min(idx++, 12));
       frag.append(h);
     }
     const b = document.createElement('button');
     b.className = 'item' + (it.name === cur ? ' cur' : '');
     b.dataset.name = it.name;
+    b.style.setProperty('--i', Math.min(idx++, 12));
     const t = document.createElement('span');
     t.className = 't' + (it.preview ? '' : ' empty');
     t.textContent = it.preview || I18N.empty;
@@ -149,6 +154,12 @@ function createdOf(name) {
   return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : null;
 }
 
+function swapAnim() {
+  editor.classList.remove('swap');
+  void editor.offsetWidth;
+  editor.classList.add('swap');
+}
+
 async function openNote(name, { caretEnd = true } = {}) {
   if (name === cur) { editor.focus(); return; }
   await flush();
@@ -157,6 +168,7 @@ async function openNote(name, { caretEnd = true } = {}) {
   if (prev) invoke('drop_if_empty', { name: prev }).catch(() => {});
   editor.value = await invoke('read_note', { name });
   dirty = false;
+  swapAnim();
   showTitle(createdOf(name) || Date.now());
   setState({ lastNote: name });
   editor.focus();
@@ -165,6 +177,7 @@ async function openNote(name, { caretEnd = true } = {}) {
     editor.scrollTop = editor.scrollHeight;
   }
   if (document.body.classList.contains('side')) refreshList();
+  if (findOpen) updateFind(false);
 }
 
 async function newNote() {
@@ -200,12 +213,13 @@ function setSidebar(on, focusSearch = false) {
   document.body.classList.toggle('side', on);
   setState({ sidebar: on });
   if (on) {
+    animateNext = true;
     refreshList();
     if (focusSearch) { search.focus(); search.select(); }
   } else {
     search.value = '';
-    listEl.textContent = '';
     editor.focus();
+    setTimeout(() => { if (!document.body.classList.contains('side')) listEl.textContent = ''; }, 260);
   }
 }
 
@@ -217,9 +231,113 @@ function setFont(px) {
 }
 const fontSize = () => info.state.fontSize || 16;
 
+/* ---------- find in note ---------- */
+
+const hl = $('hl'), q = $('q');
+let findOpen = false, matches = [], mi = -1;
+
+function renderHighlights() {
+  hl.textContent = '';
+  const needle = q.value;
+  if (!findOpen || !needle) return;
+  const text = editor.value;
+  const frag = document.createDocumentFragment();
+  let last = 0;
+  matches.forEach((pos, i) => {
+    frag.append(text.slice(last, pos));
+    const m = document.createElement('mark');
+    m.textContent = text.slice(pos, pos + needle.length);
+    if (i === mi) m.className = 'cur';
+    frag.append(m);
+    last = pos + needle.length;
+  });
+  frag.append(text.slice(last) + '\n');
+  hl.append(frag);
+  hl.scrollTop = editor.scrollTop;
+}
+
+function updateFind(jump = true) {
+  const needle = q.value.toLowerCase();
+  matches = [];
+  if (needle) {
+    const hay = editor.value.toLowerCase();
+    for (let i = hay.indexOf(needle); i >= 0; i = hay.indexOf(needle, i + needle.length)) matches.push(i);
+  }
+  if (!matches.length) mi = -1;
+  else if (jump) {
+    const from = editor.selectionStart;
+    mi = matches.findIndex((p) => p >= from);
+    if (mi < 0) mi = 0;
+  } else mi = Math.min(Math.max(mi, 0), matches.length - 1);
+  $('count').textContent = !q.value ? '' : matches.length ? `${mi + 1} / ${matches.length}` : I18N.noMatches;
+  renderHighlights();
+  if (jump) revealCurrent();
+}
+
+function revealCurrent() {
+  const m = hl.querySelector('mark.cur');
+  if (!m) return;
+  const top = m.offsetTop, h = editor.clientHeight;
+  if (top < editor.scrollTop + 30 || top > editor.scrollTop + h - 60) {
+    editor.scrollTo({ top: Math.max(0, top - h / 3), behavior: 'smooth' });
+  }
+}
+
+function stepFind(dir) {
+  if (!matches.length) return;
+  mi = (mi + dir + matches.length) % matches.length;
+  $('count').textContent = `${mi + 1} / ${matches.length}`;
+  renderHighlights();
+  revealCurrent();
+}
+
+function openFind() {
+  const sel = editor.value.slice(editor.selectionStart, editor.selectionEnd);
+  if (sel && !sel.includes('\n')) q.value = sel;
+  findOpen = true;
+  const f = $('find');
+  f.classList.add('open');
+  f.setAttribute('aria-hidden', 'false');
+  q.focus();
+  q.select();
+  updateFind();
+}
+
+function closeFind(focusEditor = true) {
+  if (!findOpen) return;
+  if (mi >= 0) editor.setSelectionRange(matches[mi], matches[mi] + q.value.length);
+  findOpen = false;
+  $('find').classList.remove('open');
+  $('find').setAttribute('aria-hidden', 'true');
+  renderHighlights();
+  if (focusEditor) editor.focus({ preventScroll: true });
+}
+
+function findInAllNotes() {
+  const text = q.value;
+  closeFind(false);
+  setSidebar(true);
+  search.value = text;
+  refreshList();
+  search.focus();
+  search.select();
+}
+
+q.addEventListener('input', () => updateFind());
+q.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); stepFind(e.shiftKey ? -1 : 1); }
+  else if (e.key === 'Escape') { e.preventDefault(); closeFind(); }
+});
+$('prev').addEventListener('click', () => stepFind(-1));
+$('next').addEventListener('click', () => stepFind(1));
+$('fclose').addEventListener('click', () => closeFind());
+$('scopeAll').addEventListener('click', findInAllNotes);
+$('scopeNote').addEventListener('click', () => q.focus());
+editor.addEventListener('scroll', () => { hl.scrollTop = editor.scrollTop; });
+
 /* ---------- input ---------- */
 
-editor.addEventListener('input', schedule);
+editor.addEventListener('input', () => { schedule(); if (findOpen) updateFind(false); });
 editor.addEventListener('blur', flush);
 window.addEventListener('blur', flush);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
@@ -248,12 +366,14 @@ window.addEventListener('keydown', (e) => {
     document.execCommand('insertText', false, '\t');
   } else if (ctrl && k === 't') { e.preventDefault(); newNote(); }
   else if (ctrl && k === 'o') { e.preventDefault(); setSidebar(!document.body.classList.contains('side')); }
-  else if (ctrl && k === 'f') { e.preventDefault(); setSidebar(true, true); }
+  else if (ctrl && e.shiftKey && k === 'f') { e.preventDefault(); setSidebar(true, true); }
+  else if (ctrl && k === 'f') { e.preventDefault(); openFind(); }
   else if (ctrl && k === 's') { e.preventDefault(); flush(); }
   else if (ctrl && e.key === 'Tab') { e.preventDefault(); cycle(e.shiftKey ? -1 : 1); }
   else if (ctrl && (e.key === '=' || e.key === '+')) { e.preventDefault(); setFont(fontSize() + 1); }
   else if (ctrl && e.key === '-') { e.preventDefault(); setFont(fontSize() - 1); }
   else if (ctrl && e.key === '0') { e.preventDefault(); setFont(16); }
+  else if (e.key === 'Escape' && findOpen) closeFind();
   else if (e.key === 'Escape' && document.body.classList.contains('side') && e.target !== search) setSidebar(false);
   // Browser shortcuts that make no sense in a notepad.
   else if (e.key === 'F5' || e.key === 'F3' || e.key === 'F7' || e.key === 'F12') e.preventDefault();
@@ -282,12 +402,16 @@ async function start() {
   $('new').title = I18N.newNote;
   $('toggle').title = I18N.list;
   $('folder').textContent = I18N.folder;
+  q.placeholder = I18N.find;
+  $('scopeNote').textContent = I18N.thisNote;
+  $('scopeAll').textContent = I18N.allNotes;
 
   info = await invoke('init');
   $('ver').textContent = 'v' + info.version;
   $('folder').title = info.dir;
   document.documentElement.style.setProperty('--size', fontSize() + 'px');
   if (info.state.sidebar) { document.body.classList.add('side'); refreshList(); }
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('no-anim')));
 
   const last = info.state.lastNote;
   if (last && (await invoke('note_exists', { name: last }).catch(() => false))) await openNote(last);

@@ -6,10 +6,10 @@
   <title>Drafter</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="no-anim">
   <header id="top">
     <button id="toggle" class="icon" aria-label="Notes">
-      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="13" rx="3"/><path d="M8 3.5v13"/></svg>
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="13" rx="3.5"/><path d="M8 3.5v13"/></svg>
     </button>
     <div id="title"></div>
     <span id="saved"></span>
@@ -19,11 +19,27 @@
   </header>
   <main>
     <aside id="side">
-      <input id="search" type="text" autocomplete="off" spellcheck="false">
-      <div id="list"></div>
-      <footer id="foot"><button id="folder" class="link"></button><span id="ver"></span></footer>
+      <div id="sidein">
+        <input id="search" type="text" autocomplete="off" spellcheck="false">
+        <div id="list"></div>
+        <footer id="foot"><button id="folder" class="link"></button><span id="ver"></span></footer>
+      </div>
     </aside>
-    <textarea id="editor" spellcheck="false" autofocus></textarea>
+    <section id="page">
+      <div id="find" aria-hidden="true">
+        <input id="q" type="text" autocomplete="off" spellcheck="false">
+        <span id="count"></span>
+        <button id="prev" class="icon sm" tabindex="-1"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5-5 5 5"/></svg></button>
+        <button id="next" class="icon sm" tabindex="-1"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg></button>
+        <div class="seg">
+          <button id="scopeNote" class="on" tabindex="-1"></button>
+          <button id="scopeAll" tabindex="-1"></button>
+        </div>
+        <button id="fclose" class="icon sm" tabindex="-1"><svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+      </div>
+      <div id="hl" aria-hidden="true"></div>
+      <textarea id="editor" spellcheck="false" autofocus></textarea>
+    </section>
   </main>
   <script src="app.js"></script>
 </body>

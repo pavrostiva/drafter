@@ -1,43 +1,55 @@
+<div align="center">
+
+<img src="src-tauri/icons/icon.png" width="128" alt="Drafter logo">
+
 # Drafter
 
-Минималистичный блокнот для Windows 11. Никаких кнопок «Сохранить»: текст пишется на диск сам.
+**A calm, instant notepad for Windows 11 — you type, it saves.**
 
-- **Автосохранение** через 0.25 с после ввода, при потере фокуса и при закрытии.
-- **Заметки** — обычные `.txt` в `Документы\Drafter`, имя содержит дату и время: `2026-12-24 16-08-51.txt`.
-  Пустые заметки удаляются сами. Можно положить туда свои `.txt` — они появятся в списке.
-- **Нет вкладок.** Открыта одна заметка; остальные лежат на диске и памяти не занимают.
-- **Сайдбар** как в Apple Notes (превью текста, группы по датам, поиск) — скрывается кнопкой или `Ctrl+O`.
-- Тема Windows (светлая/тёмная) и шрифт Segoe UI Variable подхватываются автоматически.
-- Лёгкий: Tauri + встроенный в Windows WebView2, около 40–60 МБ памяти, exe несколько мегабайт.
+[![Download](https://img.shields.io/github/v/release/pavrostiva/drafter?label=download&style=for-the-badge&color=3f9b78)](../../releases/latest)
+[![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011-2f8466?style=for-the-badge&logo=windows11&logoColor=white)](../../releases/latest)
+[![Size](https://img.shields.io/badge/RAM-~50%20MB-8fd1ad?style=for-the-badge)](#-why-its-light)
 
-## Горячие клавиши
+</div>
 
-| Клавиши | Действие |
+---
+
+## ✨ Highlights
+
+| | |
 | --- | --- |
-| `Ctrl+T` | новая заметка |
-| `Ctrl+O` | показать / скрыть список |
-| `Ctrl+F` | поиск по заметкам |
-| `Ctrl+Tab` / `Ctrl+Shift+Tab` | следующая / предыдущая заметка |
-| `Ctrl+=` `Ctrl+-` `Ctrl+0`, `Ctrl`+колесо | размер шрифта |
-| `Esc` | закрыть список |
+| 💾 **Autosave** | No Save button, no `Ctrl+S` ritual. Every keystroke lands on disk within a quarter of a second. |
+| 🗂️ **Plain `.txt` files** | Notes live in `Documents\Drafter`, named by date and time: `2026-12-24 16-08-51.txt`. |
+| 🪟 **No tabs** | One note on screen. Everything else sits on disk and costs no memory. |
+| 🍎 **Notes-style sidebar** | Text previews, groups by day and month, search. Hide it completely whenever you like. |
+| 🔍 **Smart find** | `Ctrl+F` searches inside the note. One click widens it to all notes. |
+| 🌗 **Follows Windows** | Light and dark theme, system font, soft rounded corners, quick smooth animations. |
+| 🗑️ **Safe delete** | Removed notes go to the Recycle Bin. Empty notes disappear on their own. |
 
-Удаление заметки (крестик в списке) отправляет файл в Корзину.
+## ⌨️ Shortcuts
 
-## Релизы и версии
+| Keys | Action |
+| --- | --- |
+| `Ctrl` + `T` | New note |
+| `Ctrl` + `O` | Show / hide the notes list |
+| `Ctrl` + `F` | Find in this note |
+| `Ctrl` + `Shift` + `F` | Search all notes |
+| `Ctrl` + `Tab` / `Ctrl` + `Shift` + `Tab` | Next / previous note |
+| `Ctrl` + `+` / `-` / `0`, `Ctrl` + wheel | Text size |
+| `Esc` | Close find or the list |
 
-Каждый push в `main` собирает приложение в GitHub Actions и публикует `.exe` прямо в **Releases**
-(установщик и portable). Версия считается автоматически: первый релиз `1.0.0`, дальше +1 к patch.
-Артефакты и кэш Actions не используются, поэтому квота хранилища не тратится.
+No menu bar, no stray browser shortcuts getting in the way.
 
-## Разработка
+## ⚡ Why it's light
 
-Нужны Rust и (для сборки Windows) Windows с WebView2.
+Drafter is built with Tauri and Rust on top of the WebView2 that ships with Windows, so there is no bundled browser.
+It opens instantly, uses roughly 50 MB of RAM and the whole app is a few megabytes.
 
-```bash
-cd src-tauri
-cargo test                      # тесты хранилища
-npx @tauri-apps/cli@2 dev       # запуск
-npx @tauri-apps/cli@2 build     # сборка
-```
+## 📦 Download
 
-Иконка: `src-tauri/icons/icon.svg`, PNG/ICO генерирует `node scripts/make-icons.js` (нужен playwright).
+Grab the latest build from **[Releases](../../releases/latest)**:
+
+- `Drafter-Setup-x.y.z.exe` — installer, no admin rights needed
+- `Drafter-x.y.z-portable.exe` — just run it
+
+Every push to `main` publishes a new release automatically, starting at `1.0.0`.
