@@ -40,7 +40,7 @@
 :root[data-theme=light] { color-scheme: light; }
 :root[data-theme=dark] { color-scheme: dark; }
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
+html, body { height: 100%; margin: 0; overflow: hidden; overflow: clip; }
 body { display: flex; flex-direction: column; background: var(--bg); color: var(--fg); font: 14px/1.4 var(--font); overflow: hidden; user-select: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 button:active:not(:disabled) { transform: scale(.95); }

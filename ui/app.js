@@ -1190,3 +1190,6 @@ async function start() {
 }
 
 start();
+
+// The page itself never scrolls; only the note does. Undo any programmatic scroll of the window.
+window.addEventListener('scroll', () => { document.scrollingElement.scrollTop = 0; document.scrollingElement.scrollLeft = 0; }, true);
