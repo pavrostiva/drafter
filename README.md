@@ -40,8 +40,6 @@ Images stay on disk when you delete the note that used them. Settings shows how 
 
 The sidebar shows the first lines of each note, grouped by date, with search. The check mark next to the search field switches to selection mode: pick several notes (Shift selects a range), then delete them after a confirmation. Right-click a note for the same actions on one note. Deleted notes go to the Recycle Bin.
 
-Older `.txt` files can be dropped into the notes folder and show up in the list. A name like `1224-1608-51.txt` is read as month, day and time, with the year taken from the file's modified date. Any other name uses the file's creation date.
-
 ## Install
 
 Download `Drafter-Setup-x.y.z.exe` from the [latest release](../../releases/latest) and run it. If you prefer not to install, `Drafter-x.y.z-portable.exe` runs on its own. New versions can be installed from the settings window.
