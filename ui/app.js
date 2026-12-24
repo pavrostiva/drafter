@@ -1185,7 +1185,7 @@ start();
 // The page itself never scrolls; only the note does. Undo any programmatic scroll of the window.
 window.addEventListener('scroll', () => { document.scrollingElement.scrollTop = 0; document.scrollingElement.scrollLeft = 0; }, true);
 
-/* ---------- layout diagnostics (Ctrl+Alt+D) ---------- */
+/* ---------- layout diagnostics (F12) ---------- */
 
 let diagTimer = null;
 function diagText() {
@@ -1214,5 +1214,5 @@ function toggleDiag() {
   diagTimer = setInterval(tick, 300);
 }
 window.addEventListener('keydown', (e) => {
-  if (e.ctrlKey && e.altKey && e.code === 'KeyD') { e.preventDefault(); toggleDiag(); }
+  if (e.code === 'F12' || (e.ctrlKey && e.shiftKey && e.code === 'F9')) { e.preventDefault(); toggleDiag(); }
 }, true);
