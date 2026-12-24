@@ -48,8 +48,9 @@ class CheckWidget extends WidgetType {
 }
 
 class ImageWidget extends WidgetType {
-  constructor(url, path, opts) { super(); this.url = url; this.path = path; this.opts = opts; }
-  eq(o) { return o.url === this.url && o.path === this.path; }
+  constructor(url, path, opts, block) { super(); this.url = url; this.path = path; this.opts = opts; this.block = block; }
+  eq(o) { return o.url === this.url && o.path === this.path && o.block === this.block; }
+  get estimatedHeight() { return this.block ? 260 : -1; }
   ignoreEvent(e) { return e.type === 'mousedown' || e.type === 'dblclick'; }
   toDOM(view) {
     const img = document.createElement('img');
@@ -65,8 +66,43 @@ class ImageWidget extends WidgetType {
       view.focus();
       if (this.opts.pick) this.opts.pick(this.path, img);
     });
-    return img;
+    if (!this.block) return img;
+    const wrap = document.createElement('div');
+    wrap.className = 'cm-imgblock';
+    wrap.append(img);
+    return wrap;
   }
+}
+
+function imageInfo(state, node, opts) {
+  let url = null;
+  for (let c = node.node.firstChild; c; c = c.nextSibling) if (c.name === 'URL') { url = c; break; }
+  const src = url && state.sliceDoc(url.from, url.to).replace(/^<|>$/g, '');
+  return src && opts.resolveImage ? opts.resolveImage(src) : null;
+}
+
+// An image that fills a whole line is a block, so the caret never sits next to a tall inline picture.
+function blockImages(opts) {
+  const compute = (state) => {
+    const out = [];
+    syntaxTree(state).iterate({
+      enter: (node) => {
+        if (node.name !== 'Image') return;
+        const l = state.doc.lineAt(node.from);
+        if (node.from === l.from && node.to === l.to) {
+          const img = imageInfo(state, node, opts);
+          if (img) out.push(Decoration.replace({ widget: new ImageWidget(img.url, img.path, opts, true), block: true }).range(l.from, l.to));
+        }
+        return false;
+      },
+    });
+    return Decoration.set(out, true);
+  };
+  return StateField.define({
+    create: (state) => compute(state),
+    update: (value, tr) => (tr.docChanged || syntaxTree(tr.startState) !== syntaxTree(tr.state) ? compute(tr.state) : value),
+    provide: (f) => [EditorView.decorations.from(f), EditorView.atomicRanges.of((view) => view.state.field(f))],
+  });
 }
 
 function build(view, opts) {
@@ -169,11 +205,10 @@ function build(view, opts) {
         } else if (name === 'Autolink') mark(node.from, node.to, 'cm-link');
         else if (name === 'URL' && node.node.parent && node.node.parent.name !== 'Link' && node.node.parent.name !== 'Image' && node.node.parent.name !== 'Autolink' && node.node.parent.name !== 'LinkReference') mark(node.from, node.to, 'cm-link');
         else if (name === 'Image') {
-          let url = null;
-          for (let c = node.node.firstChild; c; c = c.nextSibling) if (c.name === 'URL') { url = c; break; }
-          const src = url && doc.sliceString(url.from, url.to).replace(/^<|>$/g, '');
-          const img = src && opts.resolveImage ? opts.resolveImage(src) : null;
-          if (img) { widget(node.from, node.to, new ImageWidget(img.url, img.path, opts)); atoms.push(Decoration.mark({}).range(node.from, node.to)); }
+          const img = imageInfo(state, node, opts);
+          const l = doc.lineAt(node.from);
+          if (img && node.from === l.from && node.to === l.to) { /* drawn as a block by blockImages */ }
+          else if (img) { widget(node.from, node.to, new ImageWidget(img.url, img.path, opts, false)); atoms.push(Decoration.mark({}).range(node.from, node.to)); }
           else mark(node.from, node.to, 'cm-fmt');
           return false;
         } else if (name === 'Table') {
@@ -241,6 +276,7 @@ export function create(parent, opts = {}) {
     EditorView.lineWrapping,
     EditorView.contentAttributes.of({ spellcheck: 'false', autocorrect: 'off', autocapitalize: 'off' }),
     preview(opts),
+    blockImages(opts),
     findField,
     EditorView.updateListener.of((u) => { if (u.docChanged) fire('input', new Event('input')); }),
     Prec.highest(EditorView.domEventHandlers({

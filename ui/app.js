@@ -1084,15 +1084,6 @@ editor.addEventListener('input', () => { schedule(); updateChars(); if (findOpen
 editor.addEventListener('blur', flush);
 window.addEventListener('blur', flush);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
-// Scroll the note explicitly so the wheel and touchpad work even over images in a very small window.
-editorEl.addEventListener('wheel', (e) => {
-  if (e.ctrlKey || e.defaultPrevented) return;
-  const sc = editorEl.querySelector('.cm-scroller');
-  if (!sc) return;
-  const before = sc.scrollTop;
-  sc.scrollTop += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
-  if (sc.scrollTop !== before) e.preventDefault();
-}, { passive: false });
 editor.addEventListener('wheel', (e) => {
   if (!e.ctrlKey) return;
   e.preventDefault();
