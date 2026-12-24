@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>Drafter</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="no-anim">
+  <header id="top">
+    <button id="toggle" class="icon" aria-label="Notes">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="13" rx="3.5"/><path d="M8 3.5v13"/></svg>
+    </button>
+    <div id="title"></div>
+    <span id="chars" hidden></span>
+    <button id="new" class="icon" aria-label="New note">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M4 10h12"/></svg>
+    </button>
+    <button id="gear" class="icon" aria-label="Settings">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.8v1.7M10 15.5v1.7M2.8 10h1.7M15.5 10h1.7M4.9 4.9l1.2 1.2M13.9 13.9l1.2 1.2M15.1 4.9l-1.2 1.2M6.1 13.9l-1.2 1.2"/></svg>
+    </button>
+  </header>
+  <main>
+    <aside id="side">
+      <div id="sidein">
+        <input id="search" type="text" autocomplete="off" spellcheck="false">
+        <div id="list"></div>
+      </div>
+    </aside>
+    <section id="page">
+      <div id="find" aria-hidden="true">
+        <input id="q" type="text" autocomplete="off" spellcheck="false">
+        <span id="count"></span>
+        <button id="prev" class="icon sm" tabindex="-1"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5-5 5 5"/></svg></button>
+        <button id="next" class="icon sm" tabindex="-1"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg></button>
+        <div class="seg">
+          <button id="scopeNote" class="on" tabindex="-1"></button>
+          <button id="scopeAll" tabindex="-1"></button>
+        </div>
+        <button id="fclose" class="icon sm" tabindex="-1"><svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+      </div>
+      <div id="hl" aria-hidden="true"></div>
+      <textarea id="editor" spellcheck="false" autofocus></textarea>
+    </section>
+  </main>
+
+  <div id="settings" class="modal" aria-hidden="true">
+    <div class="card" role="dialog" aria-modal="true">
+      <div class="card-head">
+        <h2 id="sTitle"></h2>
+        <button id="sClose" class="icon sm" aria-label="Close"><svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+      </div>
+      <div class="card-body">
+        <section>
+          <h3 id="sFolder"></h3>
+          <div class="path" id="sPath"></div>
+          <div class="row">
+            <button id="sChange" class="btn"></button>
+            <button id="sOpen" class="btn ghost"></button>
+          </div>
+          <label class="check"><input type="checkbox" id="sMove" checked><span id="sMoveLbl"></span></label>
+          <div class="hint" id="sErr"></div>
+        </section>
+        <section>
+          <h3 id="sView"></h3>
+          <label class="line"><span id="sCharsLbl"></span><input type="checkbox" id="sChars" class="switch"></label>
+          <label class="line"><span id="sSizeLbl"></span><input type="number" id="sSize" min="11" max="36" class="num"></label>
+          <div class="line"><span id="sFontLbl"></span><button id="fontBtn" class="fbtn"></button></div>
+          <div id="fontPanel" class="fpanel">
+            <input id="fontFilter" class="txt" type="text" spellcheck="false" autocomplete="off">
+            <div id="fontList"></div>
+          </div>
+        </section>
+        <section>
+          <h3 id="sUpd"></h3>
+          <div class="line"><span id="updText"></span><button id="updBtn" class="btn"></button></div>
+          <label class="line"><span id="sAutoLbl"></span><input type="checkbox" id="sAuto" class="switch"></label>
+        </section>
+        <section>
+          <div class="line"><h3 id="sKeys"></h3><button id="sKeysReset" class="btn ghost small"></button></div>
+          <div id="keyRows"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
