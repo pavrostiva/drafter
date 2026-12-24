@@ -562,6 +562,16 @@ function clearPick() {
   for (const i of editorEl.querySelectorAll('.cm-img.picked')) i.classList.remove('picked');
 }
 editorEl.addEventListener('mousedown', (e) => { if (e.target.tagName !== 'IMG') clearPick(); }, true);
+editor.addEventListener('keydown', (e) => {
+  if (!pickedImage || (e.key !== 'Backspace' && e.key !== 'Delete')) return;
+  // Remove the picked image link from the note.
+  e.preventDefault();
+  const text = editor.value, re = /!\[[^\]]*\]\(([^)\s]+)\)\n?/g;
+  for (let m; (m = re.exec(text));) {
+    if (resolveAsset(m[1]) === pickedImage) { editor.replace(m.index, m.index + m[0].length, ''); break; }
+  }
+  clearPick();
+});
 editor.addEventListener('keydown', (e) => { if (!((e.ctrlKey || e.metaKey) && e.code === 'KeyC') && !e.ctrlKey && e.key.length > 0 && e.key !== 'Control') clearPick(); });
 
 /* ---------- images and rich paste ---------- */

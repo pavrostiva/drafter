@@ -1,6 +1,6 @@
 // Live-preview Markdown editor. The document stays plain Markdown; marks are
 // only hidden visually on lines the caret is not on.
-import { EditorState, StateEffect, StateField } from '@codemirror/state';
+import { EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType, keymap } from '@codemirror/view';
 import { history, historyKeymap, indentLess, indentMore, insertTab, standardKeymap } from '@codemirror/commands';
 import { indentUnit, syntaxTree } from '@codemirror/language';
@@ -76,6 +76,7 @@ function build(view, opts) {
   const touches = (from, to) => sel.some((r) => r.from <= to && r.to >= from);
   const lineTouches = (from, to) => touches(doc.lineAt(from).from, doc.lineAt(to).to);
   const out = [];
+  const atoms = [];
   const seen = new Set();
   const once = (key) => (seen.has(key) ? false : (seen.add(key), true));
   const mark = (from, to, cls) => { if (from < to) out.push(Decoration.mark({ class: cls }).range(from, to)); };
@@ -172,7 +173,7 @@ function build(view, opts) {
           for (let c = node.node.firstChild; c; c = c.nextSibling) if (c.name === 'URL') { url = c; break; }
           const src = url && doc.sliceString(url.from, url.to).replace(/^<|>$/g, '');
           const img = src && opts.resolveImage ? opts.resolveImage(src) : null;
-          if (img && !touches(node.from, node.to)) widget(node.from, node.to, new ImageWidget(img.url, img.path, opts));
+          if (img) { widget(node.from, node.to, new ImageWidget(img.url, img.path, opts)); atoms.push(Decoration.mark({}).range(node.from, node.to)); }
           else mark(node.from, node.to, 'cm-fmt');
           return false;
         } else if (name === 'Table') {
@@ -182,17 +183,17 @@ function build(view, opts) {
       },
     });
   }
-  return Decoration.set(out, true);
+  return { decos: Decoration.set(out, true), atoms: Decoration.set(atoms, true) };
 }
 
 const preview = (opts) => ViewPlugin.fromClass(class {
-  constructor(view) { this.decorations = build(view, opts); }
+  constructor(view) { ({ decos: this.decorations, atoms: this.atoms } = build(view, opts)); }
   update(u) {
     if (u.docChanged || u.viewportChanged || u.selectionSet || u.focusChanged || syntaxTree(u.startState) !== syntaxTree(u.state)) {
-      this.decorations = build(u.view, opts);
+      ({ decos: this.decorations, atoms: this.atoms } = build(u.view, opts));
     }
   }
-}, { decorations: (v) => v.decorations });
+}, { decorations: (v) => v.decorations, provide: (plugin) => EditorView.atomicRanges.of((view) => view.plugin(plugin)?.atoms || Decoration.none) });
 
 const setFind = StateEffect.define();
 const findField = StateField.define({
@@ -242,7 +243,7 @@ export function create(parent, opts = {}) {
     preview(opts),
     findField,
     EditorView.updateListener.of((u) => { if (u.docChanged) fire('input', new Event('input')); }),
-    EditorView.domEventHandlers({
+    Prec.highest(EditorView.domEventHandlers({
       paste: (e) => fire('paste', e),
       drop: (e) => fire('drop', e),
       dragover: (e) => fire('dragover', e),
@@ -257,7 +258,7 @@ export function create(parent, opts = {}) {
         opts.openUrl(url.replace(/^<|>$/g, ''));
         return true;
       },
-    }),
+    })),
   ];
 
   const make = (text) => EditorState.create({ doc: text, extensions });
@@ -284,6 +285,7 @@ export function create(parent, opts = {}) {
     },
     setHighlights(ranges, cur) { view.dispatch({ effects: setFind.of({ ranges, cur }) }); },
     reveal(pos) { view.dispatch({ effects: EditorView.scrollIntoView(pos, { y: 'center' }) }); },
+    replace(from, to, text) { view.dispatch({ changes: { from, to, insert: text } }); },
     refresh() { view.requestMeasure(); },
     addEventListener(type, fn, options) {
       if (type === 'wheel') view.dom.addEventListener('wheel', fn, options);
