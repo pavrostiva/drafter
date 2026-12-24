@@ -15,7 +15,7 @@ const I18N = {
     sSize: 'Размер текста', sFont: 'Шрифт', sFontPh: 'Системный', sFontFind: 'Найти шрифт', sUpd: 'Обновления', check: 'Проверить', checking: 'Проверяю…', upToDate: 'Установлена последняя версия', newVer: 'Доступна версия', install: 'Обновить', downloading: 'Скачиваю…', updFail: 'Не удалось проверить', sAuto: 'Проверять при запуске', sKeys: 'Горячие клавиши', sReset: 'Сбросить',
     pressKeys: 'Нажмите клавиши…', used: 'Уже занято', needMod: 'Нужен Ctrl или Alt', chars: 'симв.',
     a_newNote: 'Новая заметка', a_toggleList: 'Список заметок', a_find: 'Поиск в заметке',
-    a_findAll: 'Поиск по всем заметкам', a_nextNote: 'Следующая заметка', a_prevNote: 'Предыдущая заметка', sTheme: 'Тема', tAuto: 'Авто', tLight: 'Светлая', tDark: 'Тёмная', select: 'Выбрать заметки', selAll: 'Выбрать все', delete: 'Удалить', cancel: 'Отмена', confirmText: 'Они будут перемещены в корзину Windows.', errDel: 'Не удалось удалить', a_pin: 'Поверх всех окон', pin: 'Поверх всех окон', unpin: 'Открепить',
+    a_findAll: 'Поиск по всем заметкам', a_nextNote: 'Следующая заметка', a_prevNote: 'Предыдущая заметка', sTheme: 'Тема', a_read: 'Режим чтения', readOn: 'Режим чтения', readOff: 'Вернуться к редактированию', sMd: 'Вставлять страницы из веба как Markdown', sImg: 'Картинки', imgNone: 'Картинок нет', imgClean: 'Удалить неиспользуемые', imgClean0: 'Нечего удалять', copyImg: 'Копировать картинку', showFolder: 'Показать в папке', ctxSelect: 'Выбрать', ctxDelete: 'Удалить…', copyCode: 'Копировать', copied: 'Готово', errImg: 'Не удалось сохранить картинку', copiedImg: 'Картинка скопирована', cleanTitle: 'Удалить неиспользуемые картинки?', cleaned: 'Удалено картинок:', tAuto: 'Авто', tLight: 'Светлая', tDark: 'Тёмная', select: 'Выбрать заметки', selAll: 'Выбрать все', delete: 'Удалить', cancel: 'Отмена', confirmText: 'Они будут перемещены в корзину Windows.', errDel: 'Не удалось удалить', a_pin: 'Поверх всех окон', pin: 'Поверх всех окон', unpin: 'Открепить',
     pickFolder: 'Папка для заметок',
   },
   en: {
@@ -28,7 +28,7 @@ const I18N = {
     sSize: 'Text size', sFont: 'Font', sFontPh: 'System default', sFontFind: 'Find a font', sUpd: 'Updates', check: 'Check now', checking: 'Checking…', upToDate: 'You have the latest version', newVer: 'Version available:', install: 'Update', downloading: 'Downloading…', updFail: 'Could not check', sAuto: 'Check on startup', sKeys: 'Shortcuts', sReset: 'Reset',
     pressKeys: 'Press keys…', used: 'Already used', needMod: 'Needs Ctrl or Alt', chars: 'chars',
     a_newNote: 'New note', a_toggleList: 'Notes list', a_find: 'Find in note',
-    a_findAll: 'Search all notes', a_nextNote: 'Next note', a_prevNote: 'Previous note', sTheme: 'Theme', tAuto: 'Auto', tLight: 'Light', tDark: 'Dark', select: 'Select notes', selAll: 'Select all', delete: 'Delete', cancel: 'Cancel', confirmText: 'They will be moved to the Recycle Bin.', errDel: 'Could not delete', a_pin: 'Keep on top', pin: 'Keep on top', unpin: 'Unpin',
+    a_findAll: 'Search all notes', a_nextNote: 'Next note', a_prevNote: 'Previous note', sTheme: 'Theme', a_read: 'Reading mode', readOn: 'Reading mode', readOff: 'Back to editing', sMd: 'Paste web pages as Markdown', sImg: 'Images', imgNone: 'No images', imgClean: 'Remove unused', imgClean0: 'Nothing to remove', copyImg: 'Copy image', showFolder: 'Show in folder', ctxSelect: 'Select', ctxDelete: 'Delete…', copyCode: 'Copy', copied: 'Done', errImg: 'Could not save the image', copiedImg: 'Image copied', cleanTitle: 'Remove unused images?', cleaned: 'Images removed:', tAuto: 'Auto', tLight: 'Light', tDark: 'Dark', select: 'Select notes', selAll: 'Select all', delete: 'Delete', cancel: 'Cancel', confirmText: 'They will be moved to the Recycle Bin.', errDel: 'Could not delete', a_pin: 'Keep on top', pin: 'Keep on top', unpin: 'Unpin',
     pickFolder: 'Notes folder',
   },
 }[LANG];
@@ -42,6 +42,7 @@ const DEFAULT_KEYS = {
   nextNote: 'Ctrl+Tab',
   prevNote: 'Ctrl+Shift+Tab',
   pin: 'Ctrl+KeyP',
+  read: 'Ctrl+KeyE',
 };
 const ACTIONS = Object.keys(DEFAULT_KEYS);
 const FIXED_KEYS = ['Ctrl+KeyS', 'Ctrl+Comma', 'Ctrl+Equal', 'Ctrl+Minus', 'Ctrl+Digit0', 'Ctrl+NumpadAdd', 'Ctrl+NumpadSubtract'];
@@ -203,11 +204,12 @@ function swapAnim() {
 }
 
 // The header shows when the note was created, never when it was last edited.
-async function showTitle(name) {
+async function showTitle(fullName) {
+  const name = fullName.split('/').pop();
   const m = /^(\d{4})-(\d{2})-(\d{2})[ _](\d{2})-(\d{2})-(\d{2})/.exec(name);
   let ts = m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : null;
-  if (ts == null) ts = await invoke('note_created', { name }).catch(() => Date.now());
-  if (name === cur) $('title').textContent = fmtFull.format(new Date(ts));
+  if (ts == null) ts = await invoke('note_created', { name: fullName }).catch(() => Date.now());
+  if (fullName === cur) $('title').textContent = fmtFull.format(new Date(ts));
 }
 
 async function openNote(name) {
@@ -227,10 +229,12 @@ async function openNote(name) {
   editor.scrollTop = editor.scrollHeight;
   if (sideOpen()) refreshList();
   if (findOpen) updateFind(false);
+  if (body.classList.contains('reading')) renderReader();
 }
 
 async function newNote() {
-  if (cur && editor.value.trim() === '') { editor.focus(); return; }
+  if (cur && editor.value.trim() === '') { setReading(false); editor.focus(); return; }
+  setReading(false);
   await openNote(await invoke('create_note'));
 }
 
@@ -348,6 +352,274 @@ function applyTheme(t, notify = true) {
   if (notify) { setState({ theme: t }); invoke('set_theme', { theme: t }); }
 }
 
+/* ---------- lazy scripts, reading mode ---------- */
+
+const loaded = {};
+const loadScript = (src) => (loaded[src] ||= new Promise((resolve, reject) => {
+  const el = document.createElement('script');
+  el.src = src;
+  el.onload = resolve;
+  el.onerror = () => reject(new Error('could not load ' + src));
+  document.head.append(el);
+}));
+
+const dirOf = (name) => (name.includes('/') ? name.slice(0, name.lastIndexOf('/')) : '');
+
+function resolveAsset(src) {
+  if (!src || /^[a-z][a-z0-9+.-]*:/i.test(src) || src.startsWith('//')) return null;
+  let rel;
+  try { rel = decodeURI(src); } catch { return null; }
+  const parts = [...(dirOf(cur) ? dirOf(cur).split('/') : []), ...rel.split('/')];
+  const out = [];
+  for (const p of parts) {
+    if (p === '' || p === '.') continue;
+    if (p === '..') { if (!out.length) return null; out.pop(); } else out.push(p);
+  }
+  return out.join('/');
+}
+
+const assetUrl = (path) => T.core.convertFileSrc(path, 'drafter');
+
+async function renderReader() {
+  const el = $('reader');
+  const name = cur, text = editor.value;
+  if (/\.txt$/i.test(name)) {
+    el.className = 'reader plain';
+    el.textContent = text;
+    return;
+  }
+  try {
+    await Promise.all([loadScript('vendor/marked.js'), loadScript('vendor/purify.min.js')]);
+  } catch (e) {
+    el.className = 'reader plain';
+    el.textContent = text;
+    return;
+  }
+  if (name !== cur) return;
+  el.className = 'reader';
+  el.innerHTML = DOMPurify.sanitize(marked.parse(text, { gfm: true, breaks: true }));
+  for (const img of el.querySelectorAll('img')) {
+    const path = resolveAsset(img.getAttribute('src'));
+    if (path) { img.dataset.path = path; img.src = assetUrl(path); }
+  }
+  for (const pre of el.querySelectorAll('pre')) {
+    const b = document.createElement('button');
+    b.className = 'copybtn';
+    b.textContent = I18N.copyCode;
+    b.addEventListener('click', async () => {
+      await navigator.clipboard.writeText((pre.querySelector('code') || pre).textContent.replace(/\n$/, ''));
+      b.textContent = I18N.copied;
+      setTimeout(() => (b.textContent = I18N.copyCode), 1200);
+    });
+    pre.append(b);
+  }
+}
+
+async function setReading(on) {
+  if (on === body.classList.contains('reading')) return;
+  if (on) { closeFind(false); await flush(); await renderReader(); }
+  body.classList.toggle('reading', on);
+  $('mode').classList.toggle('on', on);
+  $('mode').title = on ? I18N.readOff : I18N.readOn;
+  setState({ reading: on });
+  if (!on) editor.focus();
+}
+
+$('mode').addEventListener('click', () => setReading(!body.classList.contains('reading')));
+$('reader').addEventListener('click', (e) => {
+  const a = e.target.closest('a[href]');
+  if (!a) return;
+  e.preventDefault();
+  invoke('open_url', { url: a.getAttribute('href') }).catch(() => {});
+});
+
+/* ---------- context menu ---------- */
+
+const ctx = $('ctx');
+
+function showCtx(x, y, entries) {
+  ctx.textContent = '';
+  for (const [label, fn, danger] of entries) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    if (danger) b.className = 'danger';
+    b.addEventListener('click', () => { hideCtx(); fn(); });
+    ctx.append(b);
+  }
+  ctx.classList.add('open');
+  const r = ctx.getBoundingClientRect();
+  ctx.style.left = Math.max(6, Math.min(x, innerWidth - r.width - 6)) + 'px';
+  ctx.style.top = Math.max(6, Math.min(y, innerHeight - r.height - 6)) + 'px';
+}
+
+function hideCtx() { ctx.classList.remove('open'); }
+window.addEventListener('mousedown', (e) => { if (!ctx.contains(e.target)) hideCtx(); }, true);
+window.addEventListener('blur', hideCtx);
+window.addEventListener('resize', hideCtx);
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideCtx(); }, true);
+
+async function copyImage(path) {
+  try {
+    const blob = await (await fetch(assetUrl(path))).blob();
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth || 1;
+    canvas.height = img.naturalHeight || 1;
+    canvas.getContext('2d').drawImage(img, 0, 0);
+    URL.revokeObjectURL(url);
+    const png = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+    toast(I18N.copiedImg);
+  } catch (e) {
+    toast(`${I18N.errImg}: ${e}`);
+  }
+}
+
+const imageEntries = (path) => [
+  [I18N.copyImg, () => copyImage(path)],
+  [I18N.showFolder, () => invoke('reveal', { path })],
+];
+
+window.addEventListener('contextmenu', (e) => {
+  const item = e.target.closest && e.target.closest('.item');
+  if (item) {
+    e.preventDefault();
+    const name = item.dataset.name;
+    showCtx(e.clientX, e.clientY, [
+      [I18N.ctxSelect, () => { if (!selecting) enterSelect(); selected.add(name); lastPicked = name; paintSelection(); }],
+      [I18N.ctxDelete, async () => { if (await confirmBox(deleteTitle(1), I18N.confirmText, I18N.delete)) deleteNames([name]); }, true],
+      [I18N.showFolder, () => invoke('reveal', { path: name })],
+    ]);
+    return;
+  }
+  if (e.target.tagName === 'IMG' && e.target.dataset.path) {
+    e.preventDefault();
+    showCtx(e.clientX, e.clientY, imageEntries(e.target.dataset.path));
+    return;
+  }
+  if (e.target === editor) {
+    // Right click on a line with an image link offers image actions; elsewhere the normal menu stays.
+    const text = editor.value, pos = editor.selectionStart;
+    const start = text.lastIndexOf('\n', pos - 1) + 1;
+    let end = text.indexOf('\n', pos);
+    if (end < 0) end = text.length;
+    const m = /!\[[^\]]*\]\(([^)\s]+)\)/.exec(text.slice(start, end));
+    const path = m && resolveAsset(m[1]);
+    if (path) {
+      e.preventDefault();
+      showCtx(e.clientX, e.clientY, imageEntries(path));
+    }
+  }
+}, true);
+
+/* ---------- images and rich paste ---------- */
+
+const IMG_TYPE = /^image\/(png|jpeg|gif|webp|bmp|svg\+xml|avif)$/;
+const RICH_HTML = /<(h[1-6]|ul|ol|li|pre|table|blockquote|strong|b|em|i|a|code|img)[\s>]/i;
+let plainPaste = false;
+let turndown = null;
+
+const atLineStart = () => editor.selectionStart === 0 || editor.value[editor.selectionStart - 1] === '\n';
+
+function insertAtCaret(text, block = false) {
+  editor.focus();
+  // Block content (images, lists, code) starts on its own line.
+  if (block && !atLineStart()) text = '\n' + (text.includes('\n\n') ? '\n' : '') + text;
+  if (!document.execCommand('insertText', false, text)) {
+    editor.setRangeText(text, editor.selectionStart, editor.selectionEnd, 'end');
+    editor.dispatchEvent(new Event('input'));
+  }
+}
+
+async function addImages(files) {
+  if (!cur) return;
+  for (const f of files) {
+    try {
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      const rel = await invoke('save_image', bytes, {
+        headers: { 'x-note': encodeURIComponent(cur), 'x-name': encodeURIComponent(f.name || ''), 'x-type': f.type },
+      });
+      insertAtCaret(`![](${rel})\n`, true);
+    } catch (e) {
+      toast(`${I18N.errImg}: ${e}`);
+    }
+  }
+}
+
+async function htmlToMarkdown(html) {
+  await Promise.all([loadScript('vendor/turndown.js'), loadScript('vendor/turndown-plugin-gfm.js')]);
+  if (!turndown) {
+    turndown = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced', bulletListMarker: '-', emDelimiter: '*', hr: '---' });
+    turndown.use(turndownPluginGfm.gfm);
+    turndown.remove(['style', 'script', 'button', 'svg', 'nav']);
+    turndown.addRule('codeInPre', {
+      filter: (n) => n.nodeName === 'PRE' && n.querySelector('code'),
+      replacement: (_c, n) => {
+        const code = n.querySelector('code');
+        const lang = ((code.className || '').match(/language-([\w+#-]+)/) || [])[1] || '';
+        return '\n\n```' + lang + '\n' + code.textContent.replace(/\n$/, '') + '\n```\n\n';
+      },
+    });
+  }
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const md = turndown.turndown(doc.body).replace(/\n{3,}/g, '\n\n').trim() + '\n';
+  // Turndown pads list markers with extra spaces; tighten them outside code fences.
+  return md.split(/(```[\s\S]*?```)/).map((part, i) => (i % 2 ? part : part.replace(/^(\s*)-\s{2,}/gm, '$1- ').replace(/^(\s*\d+\.)\s{2,}/gm, '$1 '))).join('');
+}
+
+editor.addEventListener('keydown', (e) => { plainPaste = (e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyV'; });
+editor.addEventListener('paste', async (e) => {
+  const cd = e.clipboardData;
+  if (!cd) return;
+  const images = [...cd.files].filter((f) => IMG_TYPE.test(f.type));
+  if (images.length) { e.preventDefault(); addImages(images); return; }
+  const wasPlain = plainPaste;
+  plainPaste = false;
+  if (wasPlain || info.state.mdPaste === false) return;
+  const html = cd.getData('text/html');
+  if (!html || !RICH_HTML.test(html)) return;
+  e.preventDefault();
+  const plain = cd.getData('text/plain');
+  try {
+    const md = await htmlToMarkdown(html);
+    insertAtCaret(md, md.trim().includes('\n'));
+  } catch {
+    insertAtCaret(plain);
+  }
+});
+editor.addEventListener('dragover', (e) => { if ([...(e.dataTransfer?.items || [])].some((i) => i.kind === 'file')) e.preventDefault(); });
+editor.addEventListener('drop', (e) => {
+  const images = [...(e.dataTransfer?.files || [])].filter((f) => IMG_TYPE.test(f.type));
+  if (!images.length) return;
+  e.preventDefault();
+  addImages(images);
+});
+
+/* ---------- image cleanup (settings) ---------- */
+
+const fmtBytes = (n) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(n < 10485760 ? 1 : 0)} MB`);
+let imgStats = null;
+
+async function refreshImageStats() {
+  try { imgStats = await invoke('image_stats'); } catch { imgStats = null; }
+  const s = imgStats;
+  if (!s || !s.count) { $('imgText').textContent = I18N.imgNone; $('imgClean').disabled = true; $('imgClean').textContent = I18N.imgClean; return; }
+  const unused = LANG === 'ru' ? `не используется: ${s.unused_count} (${fmtBytes(s.unused_bytes)})` : `unused: ${s.unused_count} (${fmtBytes(s.unused_bytes)})`;
+  $('imgText').textContent = `${s.count} · ${fmtBytes(s.bytes)} · ${unused}`;
+  $('imgClean').disabled = s.unused_count === 0;
+  $('imgClean').textContent = s.unused_count ? I18N.imgClean : I18N.imgClean0;
+}
+
+$('imgClean').addEventListener('click', async () => {
+  if (!imgStats || !imgStats.unused_count) return;
+  if (!(await confirmBox(I18N.cleanTitle, `${imgStats.unused_count} · ${fmtBytes(imgStats.unused_bytes)}. ${I18N.confirmText}`, I18N.delete))) return;
+  try { toast(`${I18N.cleaned} ${await invoke('clean_images')}`); } catch (e) { toast(`${I18N.errDel}: ${e}`); }
+  refreshImageStats();
+});
+$('sMd').addEventListener('change', (e) => setState({ mdPaste: e.target.checked }));
+
 /* ---------- pin on top ---------- */
 
 function setPinned(on) {
@@ -452,6 +724,7 @@ function stepFind(dir) {
 }
 
 function openFind() {
+  if (body.classList.contains('reading')) setReading(false);
   const sel = editor.value.slice(editor.selectionStart, editor.selectionEnd);
   if (sel && !sel.includes('\n')) q.value = sel;
   findOpen = true;
@@ -517,6 +790,7 @@ const ACTION_FN = {
   nextNote: () => cycle(1),
   prevNote: () => cycle(-1),
   pin: () => setPinned(!info.state.pinned),
+  read: () => setReading(!body.classList.contains('reading')),
 };
 
 window.addEventListener('keydown', (e) => {
@@ -623,6 +897,8 @@ function openSettings() {
   $('fontBtn').textContent = info.state.fontFamily || I18N.sFontPh;
   $('fontPanel').classList.remove('open');
   $('sAuto').checked = info.state.autoUpdate !== false;
+  $('sMd').checked = info.state.mdPaste !== false;
+  refreshImageStats();
   renderUpdate();
   renderKeyRows();
   $('settings').classList.add('open');
@@ -770,7 +1046,7 @@ search.addEventListener('keydown', (e) => {
 });
 
 window.addEventListener('contextmenu', (e) => {
-  if (e.target !== editor && e.target !== search && !(e.target instanceof HTMLInputElement)) e.preventDefault();
+  if (e.target !== editor && e.target !== search && !(e.target instanceof HTMLInputElement) && !e.target.closest('#reader')) e.preventDefault();
 });
 
 /* ---------- start / quit ---------- */
@@ -803,6 +1079,9 @@ async function start() {
   $('sFontLbl').textContent = I18N.sFont;
   $('fontFilter').placeholder = I18N.sFontFind;
   $('sUpd').textContent = I18N.sUpd;
+  $('sImg').textContent = I18N.sImg;
+  $('sMdLbl').textContent = I18N.sMd;
+  $('mode').title = I18N.readOn;
   $('sThemeLbl').textContent = I18N.sTheme;
   document.querySelector('#themeSeg [data-theme=auto]').textContent = I18N.tAuto;
   document.querySelector('#themeSeg [data-theme=light]').textContent = I18N.tLight;
@@ -820,6 +1099,7 @@ async function start() {
   applyFont();
   applyTheme(info.state.theme || 'auto', false);
   updateChars();
+  if (info.state.reading) { body.classList.add('reading'); $('mode').classList.add('on'); $('mode').title = I18N.readOff; }
   if (info.state.pinned) setPinned(true); else $('pin').title = I18N.pin;
   if (info.state.sidebar) { body.classList.add('side'); refreshList(); }
   requestAnimationFrame(() => requestAnimationFrame(() => body.classList.remove('no-anim')));

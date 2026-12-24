@@ -1,24 +1,41 @@
-//! Flat folder of plain `.txt` notes. Nothing is cached in memory:
-//! every call touches the disk and returns only what it needs.
+//! Notes live as `.md` (and legacy `.txt`) files, one folder per month:
+//! `2026-12/2026-12-24_16-08-51.md`. Images sit next to the notes in `assets/`.
+//! Nothing is cached in memory: every call touches the disk and returns only what it needs.
 
 use chrono::{Datelike, Local, NaiveDate, NaiveDateTime, TimeZone};
 use serde::Serialize;
+use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
-const PREVIEW_BYTES: usize = 600;
+const PREVIEW_BYTES: usize = 800;
 const NAME_FORMAT: &str = "%Y-%m-%d_%H-%M-%S";
+const NOTE_EXTS: [&str; 2] = ["md", "txt"];
+const IMAGE_EXTS: [&str; 8] = ["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg", "avif"];
+const ASSETS: &str = "assets";
+const MAX_DEPTH: usize = 3;
 
 #[derive(Serialize, Debug, Clone, PartialEq)]
 pub struct NoteInfo {
+    /// Path relative to the notes folder, always with `/` separators.
     pub name: String,
     pub preview: String,
     /// Last modification, ms since epoch.
     pub mtime: i64,
     /// Creation time (parsed from the file name when possible), ms since epoch.
     pub created: i64,
+}
+
+#[derive(Serialize, Debug, Default, PartialEq)]
+pub struct ImageStats {
+    pub count: usize,
+    pub bytes: u64,
+    pub unused_count: usize,
+    pub unused_bytes: u64,
+    #[serde(skip)]
+    pub unused: Vec<PathBuf>,
 }
 
 pub struct Store {
@@ -29,12 +46,31 @@ fn strip_bom(s: &str) -> &str {
     s.strip_prefix('\u{feff}').unwrap_or(s)
 }
 
+/// Removes the most common markdown markup so a preview reads like plain text.
+fn clean_line(line: &str) -> String {
+    let mut out = String::new();
+    let mut rest = line.trim_start_matches(['#', '>', ' ', '\t']);
+    while let Some(i) = rest.find("![") {
+        out.push_str(&rest[..i]);
+        match rest[i..].find(')') {
+            Some(j) => rest = &rest[i + j + 1..],
+            None => {
+                rest = "";
+                break;
+            }
+        }
+    }
+    out.push_str(rest);
+    out.replace(['*', '`'], "").split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 /// Body text for the sidebar: the first few non-empty lines joined by spaces.
 /// Notes usually have no title, so the text itself acts as the preview.
 fn first_line(text: &str) -> String {
     let joined = text
         .lines()
-        .map(str::trim)
+        .filter(|l| !l.trim().starts_with("```"))
+        .map(clean_line)
         .filter(|l| !l.is_empty())
         .take(4)
         .collect::<Vec<_>>()
@@ -42,25 +78,39 @@ fn first_line(text: &str) -> String {
     joined.chars().take(160).collect()
 }
 
-fn is_txt(name: &str) -> bool {
-    name.to_lowercase().ends_with(".txt")
+fn ext_of(name: &str) -> String {
+    Path::new(name)
+        .extension()
+        .map(|e| e.to_string_lossy().to_lowercase())
+        .unwrap_or_default()
+}
+
+fn is_note(name: &str) -> bool {
+    NOTE_EXTS.contains(&ext_of(name).as_str())
+}
+
+fn is_image(name: &str) -> bool {
+    IMAGE_EXTS.contains(&ext_of(name).as_str())
 }
 
 fn ms(t: std::time::SystemTime) -> i64 {
-    t.duration_since(UNIX_EPOCH)
-        .map(|d| d.as_millis() as i64)
-        .unwrap_or(0)
+    t.duration_since(UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0)
 }
 
 fn local_ms(naive: NaiveDateTime) -> Option<i64> {
     Local.from_local_datetime(&naive).earliest().map(|d| d.timestamp_millis())
 }
 
+fn base_name(name: &str) -> &str {
+    name.rsplit('/').next().unwrap_or(name)
+}
+
 /// Creation time encoded in a file name, in ms since epoch. Understands
-/// `2026-12-24_16-08-51.txt` (also with a space instead of `_`, and a `-2` suffix)
+/// `2026-12-24_16-08-51.md` (also with a space instead of `_`, and a `-2` suffix)
 /// and the older `1224-1608-51.txt` style (MMDD-HHMMSS, the year is taken from `mtime_ms`).
 fn created_from_name(name: &str, mtime_ms: i64) -> Option<i64> {
-    let stem = name.strip_suffix(".txt").or_else(|| name.strip_suffix(".TXT"))?;
+    let file = base_name(name);
+    let stem = file.rsplit_once('.')?.0;
     let head: String = stem.chars().take(19).collect();
     let normalized: String = head
         .chars()
@@ -89,7 +139,7 @@ fn created_from_name(name: &str, mtime_ms: i64) -> Option<i64> {
 
 /// Moves a file to the Recycle Bin.
 #[cfg(windows)]
-fn recycle(file: &Path) -> Result<(), String> {
+pub fn recycle(file: &Path) -> Result<(), String> {
     use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::UI::Shell::{SHFileOperationW, FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_NOERRORUI, FOF_SILENT, FO_DELETE, SHFILEOPSTRUCTW};
     // The path list must end with two NUL characters.
@@ -101,14 +151,33 @@ fn recycle(file: &Path) -> Result<(), String> {
     op.fFlags = (FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT) as _;
     let code = unsafe { SHFileOperationW(&mut op) };
     if code != 0 || op.fAnyOperationsAborted != 0 {
-        return Err(format!("could not move the note to the Recycle Bin (code {code})"));
+        return Err(format!("could not move the file to the Recycle Bin (code {code})"));
     }
     Ok(())
 }
 
 #[cfg(not(windows))]
-fn recycle(file: &Path) -> Result<(), String> {
+pub fn recycle(file: &Path) -> Result<(), String> {
     trash::delete(file).map_err(|e| e.to_string())
+}
+
+/// Validates a relative path made of plain components (no `..`, no drive letters).
+fn safe_components(rel: &str) -> Result<Vec<&str>, String> {
+    let parts: Vec<&str> = rel.split('/').collect();
+    let bad = parts.iter().any(|p| p.is_empty() || *p == "." || *p == ".." || p.contains(['\\', ':']));
+    if bad || parts.len() > MAX_DEPTH + 1 {
+        return Err("invalid path".into());
+    }
+    Ok(parts)
+}
+
+fn sanitize_stem(raw: &str) -> String {
+    let stem = Path::new(raw).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+    let cleaned: String = stem
+        .chars()
+        .map(|c| if c.is_alphanumeric() || c == '-' || c == '_' { c } else { '-' })
+        .collect();
+    cleaned.trim_matches('-').chars().take(60).collect()
 }
 
 impl Store {
@@ -121,28 +190,27 @@ impl Store {
         &self.dir
     }
 
-    fn path(&self, name: &str) -> Result<PathBuf, String> {
-        let bad = name.is_empty()
-            || !is_txt(name)
-            || name.contains(['/', '\\', ':'])
-            || name.contains("..");
-        if bad {
+    pub fn path(&self, name: &str) -> Result<PathBuf, String> {
+        let parts = safe_components(name)?;
+        if !is_note(name) {
             return Err("invalid note name".into());
         }
-        Ok(self.dir.join(name))
+        Ok(parts.iter().fold(self.dir.clone(), |p, c| p.join(c)))
     }
 
     pub fn exists(&self, name: &str) -> Result<bool, String> {
         Ok(self.path(name)?.exists())
     }
 
-    /// Reserves a unique name. The file appears on the first non-empty save.
+    /// Reserves a unique name inside the current month's folder.
+    /// The file (and the folder) appear on the first non-empty save.
     pub fn create(&self) -> String {
-        let base = Local::now().format(NAME_FORMAT).to_string();
-        let mut name = format!("{base}.txt");
+        let now = Local::now();
+        let (month, base) = (now.format("%Y-%m").to_string(), now.format(NAME_FORMAT).to_string());
+        let mut name = format!("{month}/{base}.md");
         let mut i = 2;
         while self.dir.join(&name).exists() {
-            name = format!("{base}-{i}.txt");
+            name = format!("{month}/{base}-{i}.md");
             i += 1;
         }
         name
@@ -161,8 +229,11 @@ impl Store {
         if text.is_empty() && !file.exists() {
             return Ok(());
         }
+        if let Some(parent) = file.parent() {
+            fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
         // Write next to the target and rename, so a crash never leaves a half-written note.
-        let tmp = self.dir.join(format!("{name}.tmp"));
+        let tmp = file.with_extension("tmp");
         let atomic = fs::write(&tmp, text).and_then(|_| fs::rename(&tmp, &file));
         if atomic.is_err() {
             let _ = fs::remove_file(&tmp);
@@ -196,46 +267,65 @@ impl Store {
         let file = self.path(name)?;
         let meta = fs::metadata(&file).map_err(|e| e.to_string())?;
         let mtime = meta.modified().map(ms).unwrap_or(0);
-        Ok(created_from_name(name, mtime)
-            .or_else(|| meta.created().ok().map(ms))
-            .unwrap_or(mtime))
+        Ok(created_from_name(name, mtime).or_else(|| meta.created().ok().map(ms)).unwrap_or(mtime))
     }
 
-    /// Moves every `.txt` note into `to` (rename, falling back to copy + delete).
+    /// Moves every note and asset folder into `to` (rename, falling back to copy + delete).
     pub fn move_notes_to(&self, to: &Path) -> Result<(), String> {
-        fs::create_dir_all(to).map_err(|e| e.to_string())?;
-        for ent in fs::read_dir(&self.dir).map_err(|e| e.to_string())?.flatten() {
-            let name = ent.file_name().to_string_lossy().to_string();
-            if !ent.metadata().map(|m| m.is_file()).unwrap_or(false) || !is_txt(&name) {
-                continue;
+        fn walk(from: &Path, to: &Path, depth: usize) -> Result<(), String> {
+            fs::create_dir_all(to).map_err(|e| e.to_string())?;
+            for ent in fs::read_dir(from).map_err(|e| e.to_string())?.flatten() {
+                let name = ent.file_name().to_string_lossy().to_string();
+                let Ok(meta) = ent.metadata() else { continue };
+                let target = to.join(&name);
+                if meta.is_dir() {
+                    if depth < MAX_DEPTH && !name.starts_with('.') {
+                        walk(&ent.path(), &target, depth + 1)?;
+                        let _ = fs::remove_dir(ent.path());
+                    }
+                } else if (is_note(&name) || is_image(&name)) && !target.exists() {
+                    if fs::rename(ent.path(), &target).is_err() {
+                        fs::copy(ent.path(), &target).map_err(|e| e.to_string())?;
+                        fs::remove_file(ent.path()).map_err(|e| e.to_string())?;
+                    }
+                }
             }
-            let target = to.join(&name);
-            if target.exists() {
-                continue; // never overwrite a note that is already there
-            }
-            if fs::rename(ent.path(), &target).is_err() {
-                fs::copy(ent.path(), &target).map_err(|e| e.to_string())?;
-                fs::remove_file(ent.path()).map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        walk(&self.dir, to, 0)
+    }
+
+    /// All notes below the folder (assets folders are skipped).
+    fn collect_notes(&self) -> Vec<(String, PathBuf, fs::Metadata)> {
+        fn walk(dir: &Path, rel: &str, depth: usize, out: &mut Vec<(String, PathBuf, fs::Metadata)>) {
+            let Ok(rd) = fs::read_dir(dir) else { return };
+            for ent in rd.flatten() {
+                let name = ent.file_name().to_string_lossy().to_string();
+                let Ok(meta) = ent.metadata() else { continue };
+                let rel_name = if rel.is_empty() { name.clone() } else { format!("{rel}/{name}") };
+                if meta.is_dir() {
+                    if depth < MAX_DEPTH && name != ASSETS && !name.starts_with('.') {
+                        walk(&ent.path(), &rel_name, depth + 1, out);
+                    }
+                } else if meta.is_file() && is_note(&name) {
+                    out.push((rel_name, ent.path(), meta));
+                }
             }
         }
-        Ok(())
+        let mut out = Vec::new();
+        walk(&self.dir, "", 0, &mut out);
+        out
     }
 
     /// Newest first (by creation date). Without a query only the head of each file is read.
     pub fn list(&self, query: &str) -> Result<Vec<NoteInfo>, String> {
         let q = query.trim().to_lowercase();
         let mut out = Vec::new();
-        for ent in fs::read_dir(&self.dir).map_err(|e| e.to_string())?.flatten() {
-            let name = ent.file_name().to_string_lossy().to_string();
-            let Ok(meta) = ent.metadata() else { continue };
-            if !meta.is_file() || !is_txt(&name) {
-                continue;
-            }
+        for (name, path, meta) in self.collect_notes() {
             let mtime = meta.modified().map(ms).unwrap_or(0);
             let created = created_from_name(&name, mtime)
                 .or_else(|| meta.created().ok().map(ms))
                 .unwrap_or(mtime);
-            let path = ent.path();
 
             let preview = if q.is_empty() {
                 let mut buf = Vec::with_capacity(PREVIEW_BYTES);
@@ -248,7 +338,7 @@ impl Store {
                 let text = String::from_utf8_lossy(&bytes);
                 let text = strip_bom(&text);
                 match text.lines().find(|l| l.to_lowercase().contains(&q)) {
-                    Some(line) => line.trim().chars().take(140).collect(),
+                    Some(line) => clean_line(line).chars().take(140).collect(),
                     None if name.to_lowercase().contains(&q) => first_line(text),
                     None => continue,
                 }
@@ -257,6 +347,98 @@ impl Store {
         }
         out.sort_by(|a, b| b.created.cmp(&a.created).then(b.mtime.cmp(&a.mtime)));
         Ok(out)
+    }
+
+    /// Stores image bytes untouched next to the note and returns the path to use in markdown.
+    pub fn save_image(&self, note: &str, file_name: &str, ext: &str, data: &[u8]) -> Result<String, String> {
+        let parts = safe_components(note)?;
+        let ext = ext.trim_start_matches('.').to_lowercase();
+        if !IMAGE_EXTS.contains(&ext.as_str()) {
+            return Err("unsupported image type".into());
+        }
+        let dir = parts[..parts.len() - 1].iter().fold(self.dir.clone(), |p, c| p.join(c)).join(ASSETS);
+        fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        let stem = sanitize_stem(file_name);
+        let base = if stem.is_empty() { format!("image-{}", Local::now().format("%Y%m%d-%H%M%S")) } else { stem };
+        let mut name = format!("{base}.{ext}");
+        let mut i = 2;
+        while dir.join(&name).exists() {
+            name = format!("{base}-{i}.{ext}");
+            i += 1;
+        }
+        fs::write(dir.join(&name), data).map_err(|e| e.to_string())?;
+        Ok(format!("{ASSETS}/{name}"))
+    }
+
+    /// Reads an image below the notes folder (used by the `drafter://` protocol).
+    pub fn image_file(&self, rel: &str) -> Option<(Vec<u8>, &'static str)> {
+        let parts = safe_components(rel).ok()?;
+        if !parts.contains(&ASSETS) || !is_image(rel) {
+            return None;
+        }
+        let mime = match ext_of(rel).as_str() {
+            "png" => "image/png",
+            "jpg" | "jpeg" => "image/jpeg",
+            "gif" => "image/gif",
+            "webp" => "image/webp",
+            "bmp" => "image/bmp",
+            "svg" => "image/svg+xml",
+            "avif" => "image/avif",
+            _ => return None,
+        };
+        let path = parts.iter().fold(self.dir.clone(), |p, c| p.join(c));
+        fs::read(path).ok().map(|b| (b, mime))
+    }
+
+    /// Absolute path of a note or an image, for "show in folder".
+    pub fn absolute(&self, rel: &str) -> Result<PathBuf, String> {
+        let parts = safe_components(rel)?;
+        Ok(parts.iter().fold(self.dir.clone(), |p, c| p.join(c)))
+    }
+
+    /// Counts images and finds those no note refers to.
+    pub fn image_stats(&self) -> ImageStats {
+        let notes = self.collect_notes();
+        // Text of every note, grouped by its folder.
+        let mut texts: HashMap<PathBuf, Vec<String>> = HashMap::new();
+        for (_, path, _) in &notes {
+            if let (Some(parent), Ok(bytes)) = (path.parent(), fs::read(path)) {
+                texts.entry(parent.to_path_buf()).or_default().push(String::from_utf8_lossy(&bytes).to_string());
+            }
+        }
+        let mut folders: HashSet<PathBuf> = texts.keys().cloned().collect();
+        folders.insert(self.dir.clone());
+        let mut stats = ImageStats::default();
+        for folder in folders {
+            let assets = folder.join(ASSETS);
+            let Ok(rd) = fs::read_dir(&assets) else { continue };
+            for ent in rd.flatten() {
+                let name = ent.file_name().to_string_lossy().to_string();
+                let Ok(meta) = ent.metadata() else { continue };
+                if !meta.is_file() || !is_image(&name) {
+                    continue;
+                }
+                stats.count += 1;
+                stats.bytes += meta.len();
+                let needle = format!("{ASSETS}/{name}");
+                let used = texts.get(&folder).map(|v| v.iter().any(|t| t.contains(&needle))).unwrap_or(false);
+                if !used {
+                    stats.unused_count += 1;
+                    stats.unused_bytes += meta.len();
+                    stats.unused.push(ent.path());
+                }
+            }
+        }
+        stats
+    }
+
+    /// Sends every unused image to the Recycle Bin and returns how many were removed.
+    pub fn clean_images(&self) -> Result<usize, String> {
+        let stats = self.image_stats();
+        for file in &stats.unused {
+            recycle(file)?;
+        }
+        Ok(stats.unused.len())
     }
 }
 
@@ -271,13 +453,15 @@ mod tests {
     }
 
     #[test]
-    fn file_is_created_lazily() {
-        let (_d, s) = store();
+    fn file_is_created_lazily_inside_a_month_folder() {
+        let (d, s) = store();
         let n = s.create();
+        assert!(n.contains('/') && n.ends_with(".md"));
         s.save(&n, "").unwrap();
         assert!(!s.exists(&n).unwrap());
         s.save(&n, "\n  Привет мир\nвторая").unwrap();
         assert_eq!(s.read(&n).unwrap(), "\n  Привет мир\nвторая");
+        assert!(d.path().join(&n).exists());
     }
 
     #[test]
@@ -292,18 +476,17 @@ mod tests {
     }
 
     #[test]
-    fn list_preview_search_and_bom() {
+    fn list_walks_folders_and_cleans_previews() {
         let (d, s) = store();
         let a = s.create();
-        s.save(&a, "\n  Привет мир\nвторая строка").unwrap();
+        s.save(&a, "# Заголовок\n**жирный** ![x](assets/a.png) текст\n```\ncode\n```").unwrap();
         fs::write(d.path().join("1224-1608-51.txt"), "\u{feff}комментарии").unwrap();
         let l = s.list("").unwrap();
         assert_eq!(l.len(), 2);
-        assert_eq!(l.iter().find(|n| n.name == a).unwrap().preview, "Привет мир вторая строка");
+        assert_eq!(l.iter().find(|n| n.name == a).unwrap().preview, "Заголовок жирный текст code");
         assert_eq!(l.iter().find(|n| n.name.starts_with("1224")).unwrap().preview, "комментарии");
-        let f = s.list("ВТОРАЯ").unwrap();
+        let f = s.list("КОММЕНТ").unwrap();
         assert_eq!(f.len(), 1);
-        assert_eq!(f[0].preview, "вторая строка");
     }
 
     #[test]
@@ -317,15 +500,17 @@ mod tests {
     }
 
     #[test]
-    fn moves_notes_without_overwriting() {
+    fn moves_notes_and_assets_without_overwriting() {
         let (_d, s) = store();
         let target = tempfile::tempdir().unwrap();
         let a = s.create();
         s.save(&a, "one").unwrap();
+        let img = s.save_image(&a, "pic.png", "png", b"123").unwrap();
         fs::write(target.path().join("keep.txt"), "x").unwrap();
         fs::write(s.dir().join("keep.txt"), "y").unwrap();
         s.move_notes_to(target.path()).unwrap();
         assert_eq!(fs::read_to_string(target.path().join(&a)).unwrap(), "one");
+        assert!(target.path().join(a.split('/').next().unwrap()).join(&img).exists());
         assert_eq!(fs::read_to_string(target.path().join("keep.txt")).unwrap(), "x");
         assert!(!s.exists(&a).unwrap());
     }
@@ -333,7 +518,8 @@ mod tests {
     #[test]
     fn created_comes_from_the_name_and_sorts_the_list() {
         let (d, s) = store();
-        fs::write(d.path().join("2026-01-02_10-00-00.txt"), "newer").unwrap();
+        fs::create_dir_all(d.path().join("2026-01")).unwrap();
+        fs::write(d.path().join("2026-01/2026-01-02_10-00-00.md"), "newer").unwrap();
         fs::write(d.path().join("2026-01-01 10-00-00.txt"), "older").unwrap();
         let l = s.list("").unwrap();
         assert_eq!(l[0].preview, "newer");
@@ -348,7 +534,6 @@ mod tests {
         let got = created_from_name(&name, ms_now).unwrap();
         let want = now.date_naive().and_hms_opt(16, 8, 51).unwrap();
         assert_eq!(got, local_ms(want).unwrap());
-        // A date that would lie in the future relative to the file's mtime belongs to the previous year.
         let past = now.timestamp_millis() - 400 * 86_400_000;
         let old = Local.timestamp_millis_opt(past).single().unwrap();
         let name2 = format!("{}-0101-00.txt", old.format("%m%d"));
@@ -358,10 +543,29 @@ mod tests {
     }
 
     #[test]
+    fn images_are_stored_untouched_and_unused_ones_are_found() {
+        let (d, s) = store();
+        let n = s.create();
+        let used = s.save_image(&n, "My Photo.JPG", "jpg", &[1, 2, 3]).unwrap();
+        let spare = s.save_image(&n, "", "png", &[9; 10]).unwrap();
+        assert_eq!(used, "assets/My-Photo.jpg");
+        assert_eq!(fs::read(d.path().join(n.split('/').next().unwrap()).join(&used)).unwrap(), vec![1, 2, 3]);
+        assert!(spare.starts_with("assets/image-"));
+        s.save(&n, &format!("![]({used})")).unwrap();
+        let st = s.image_stats();
+        assert_eq!((st.count, st.unused_count, st.unused_bytes, st.bytes), (2, 1, 10, 13));
+        let rel = format!("{}/{}", n.split('/').next().unwrap(), used);
+        assert_eq!(s.image_file(&rel).unwrap().1, "image/jpeg");
+        assert!(s.save_image(&n, "x", "exe", &[1]).is_err());
+    }
+
+    #[test]
     fn rejects_bad_names() {
         let (_d, s) = store();
-        for bad in ["../x.txt", "a.exe", "", "a/b.txt", "a\\b.txt", "C:x.txt"] {
+        for bad in ["../x.md", "a.exe", "", "a//b.md", "a\\b.md", "C:x.md", "/abs.md", "a/../b.md"] {
             assert!(s.read(bad).is_err(), "{bad}");
         }
+        assert!(s.image_file("../secret.png").is_none());
+        assert!(s.image_file("2026-12/notes.png").is_none());
     }
 }

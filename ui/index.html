@@ -13,6 +13,9 @@
     </button>
     <div id="title"></div>
     <span id="chars" hidden></span>
+    <button id="mode" class="icon" aria-label="Reading mode">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.4"/></svg>
+    </button>
     <button id="pin" class="icon" aria-label="Pin on top">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.8l-1.8-.9A2 2 0 0 1 15 10.8V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
     </button>
@@ -54,6 +57,7 @@
         <button id="fclose" class="icon sm" tabindex="-1"><svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
       </div>
       <div id="hl" aria-hidden="true"></div>
+      <article id="reader" class="reader"></article>
       <textarea id="editor" spellcheck="false" autofocus></textarea>
     </section>
   </main>
@@ -82,11 +86,16 @@
           </div>
           <label class="line"><span id="sCharsLbl"></span><input type="checkbox" id="sChars" class="switch"></label>
           <label class="line"><span id="sSizeLbl"></span><input type="number" id="sSize" min="11" max="36" class="num"></label>
+          <label class="line"><span id="sMdLbl"></span><input type="checkbox" id="sMd" class="switch"></label>
           <div class="line"><span id="sFontLbl"></span><button id="fontBtn" class="fbtn"></button></div>
           <div id="fontPanel" class="fpanel">
             <input id="fontFilter" class="txt" type="text" spellcheck="false" autocomplete="off">
             <div id="fontList"></div>
           </div>
+        </section>
+        <section>
+          <h3 id="sImg"></h3>
+          <div class="line"><span id="imgText"></span><button id="imgClean" class="btn"></button></div>
         </section>
         <section>
           <h3 id="sUpd"></h3>
@@ -112,6 +121,7 @@
       </div>
     </div>
   </div>
+  <div id="ctx" role="menu"></div>
   <div id="toast" role="status"></div>
   <script src="app.js"></script>
 </body>

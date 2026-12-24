@@ -2,17 +2,41 @@
 
 <h1 align="center">Drafter</h1>
 
-<p align="center">A small notepad for Windows that saves as you type.</p>
+<p align="center">A small Markdown notepad for Windows that saves as you type.</p>
 
 <p align="center"><a href="../../releases/latest">Download</a></p>
 
 ---
 
-Open it, type, close it. There is no Save button and no tabs. Every note is a plain text file in `Documents\Drafter`, named after the moment you created it, for example `2026-12-24_16-08-51.txt`. Only the note you are looking at is kept in memory.
+Open it, type, close it. There is no Save button and no tabs. Notes are plain Markdown files in `Documents\Drafter`, one folder per month:
 
-You can drop older `.txt` files into that folder and they show up in the list. A name like `1224-1608-51.txt` is read as month, day and time, with the year taken from the file's modified date. Any other name uses the file's creation date.
+```
+Drafter/
+  2026-12/
+    2026-12-24_16-08-51.md
+    assets/
+      image-20261224-160910.png
+```
 
-The list of notes sits in a sidebar that you can hide. It shows the first lines of each note, grouped by date, with search. The check mark next to the search field switches to selection mode: pick several notes (Shift selects a range), then delete them after a confirmation. Deleted notes go to the Recycle Bin. The window follows the Windows light or dark theme and can be resized down to a small strip.
+Only the note you are looking at is kept in memory.
+
+## Writing and reading
+
+Switch between editing and a rendered view with the eye button or `Ctrl+E`. The rendered view handles headings, lists, tables, code blocks with a copy button, quotes and images.
+
+Pasting a page or an answer copied from a website converts it to Markdown, so headings, lists, code and tables survive. `Ctrl+Shift+V` pastes plain text instead.
+
+## Images
+
+Paste an image or drop a file into a note. The original file is stored unchanged in the `assets` folder next to the note and linked from the text. Right-click an image, in the rendered view or on its line in the editor, to copy it to the clipboard or show it in Explorer.
+
+Images stay on disk when you delete the note that used them. Settings shows how many images there are, how much space they take and how many are no longer used, and can send the unused ones to the Recycle Bin.
+
+## Notes list
+
+The sidebar shows the first lines of each note, grouped by date, with search. The check mark next to the search field switches to selection mode: pick several notes (Shift selects a range), then delete them after a confirmation. Right-click a note for the same actions on one note. Deleted notes go to the Recycle Bin.
+
+Older `.txt` files can be dropped into the notes folder and show up in the list. A name like `1224-1608-51.txt` is read as month, day and time, with the year taken from the file's modified date. Any other name uses the file's creation date.
 
 ## Install
 
@@ -23,6 +47,7 @@ Download `Drafter-Setup-x.y.z.exe` from the [latest release](../../releases/late
 | Keys | Action |
 | --- | --- |
 | Ctrl + T | New note |
+| Ctrl + E | Reading mode |
 | Ctrl + O | Show or hide the list |
 | Ctrl + F | Find in the note |
 | Ctrl + Shift + F | Search all notes |
@@ -32,8 +57,8 @@ Download `Drafter-Setup-x.y.z.exe` from the [latest release](../../releases/late
 | Ctrl + `+` / `-` / `0` | Text size |
 | Ctrl + `,` | Settings |
 
-The first seven can be changed in settings. They are bound to physical keys, so they work with any keyboard layout.
+The first eight can be changed in settings. They are bound to physical keys, so they work with any keyboard layout.
 
 ## Settings
 
-Notes folder, theme (auto, light or dark), text size and font, an optional character count in the header (shown as 842, 1.2K, 61K), shortcuts and updates.
+Notes folder, theme (auto, light or dark), text size and font, an optional character count in the header (shown as 842, 1.2K, 61K), Markdown conversion on paste, image cleanup, shortcuts and updates.

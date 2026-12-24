@@ -5,7 +5,8 @@ use std::path::PathBuf;
 use std::sync::{Mutex, RwLock};
 use std::time::Duration;
 use std::sync::OnceLock;
-use store::{NoteInfo, Store};
+use percent_encoding::percent_decode_str;
+use store::{ImageStats, NoteInfo, Store};
 use tauri::{AppHandle, Emitter, Manager, State, Theme, WindowEvent};
 
 struct App {
@@ -232,6 +233,69 @@ fn theme_from(name: &str) -> Option<Theme> {
     }
 }
 
+/// Stores a pasted or dropped image. The body is the raw file; name and type travel in headers.
+#[tauri::command]
+async fn save_image(app: State<'_, App>, request: tauri::ipc::Request<'_>) -> Result<String, String> {
+    let tauri::ipc::InvokeBody::Raw(data) = request.body() else {
+        return Err("expected a binary body".into());
+    };
+    let header = |key: &str| {
+        request
+            .headers()
+            .get(key)
+            .and_then(|v| v.to_str().ok())
+            .map(|v| percent_decode_str(v).decode_utf8_lossy().to_string())
+            .unwrap_or_default()
+    };
+    let (note, name, mime) = (header("x-note"), header("x-name"), header("x-type"));
+    let ext = match mime.as_str() {
+        "image/png" => "png".to_string(),
+        "image/jpeg" => "jpg".to_string(),
+        "image/gif" => "gif".to_string(),
+        "image/webp" => "webp".to_string(),
+        "image/bmp" => "bmp".to_string(),
+        "image/svg+xml" => "svg".to_string(),
+        "image/avif" => "avif".to_string(),
+        _ => std::path::Path::new(&name).extension().map(|e| e.to_string_lossy().to_string()).unwrap_or_default(),
+    };
+    app.store.read().unwrap().save_image(&note, &name, &ext, data)
+}
+
+#[tauri::command]
+async fn image_stats(app: State<'_, App>) -> Result<ImageStats, String> {
+    Ok(app.store.read().unwrap().image_stats())
+}
+
+#[tauri::command]
+async fn clean_images(app: State<'_, App>) -> Result<usize, String> {
+    app.store.read().unwrap().clean_images()
+}
+
+/// Opens Explorer with the note or image selected.
+#[tauri::command]
+fn reveal(app: State<App>, path: String) -> Result<(), String> {
+    let _abs = app.store.read().unwrap().absolute(&path)?;
+    #[cfg(windows)]
+    {
+        let _ = std::process::Command::new("explorer").arg("/select,").arg(&_abs).spawn();
+    }
+    Ok(())
+}
+
+/// Opens a web or mail link in the default application.
+#[tauri::command]
+fn open_url(url: String) -> Result<(), String> {
+    let ok = url.starts_with("https://") || url.starts_with("http://") || url.starts_with("mailto:");
+    if !ok {
+        return Err("unsupported link".into());
+    }
+    #[cfg(windows)]
+    {
+        let _ = std::process::Command::new("rundll32").arg("url.dll,FileProtocolHandler").arg(&url).spawn();
+    }
+    Ok(())
+}
+
 /// Keeps the window above all others (the pin button).
 #[tauri::command]
 fn set_pinned(window: tauri::WebviewWindow, pinned: bool) {
@@ -314,6 +378,21 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_dialog::init())
+        // drafter://localhost/<note folder>/assets/<image> serves images from the notes folder.
+        .register_uri_scheme_protocol("drafter", |ctx, request| {
+            let app = ctx.app_handle();
+            let rel = percent_decode_str(request.uri().path().trim_start_matches('/')).decode_utf8_lossy().to_string();
+            let found = app.state::<App>().store.read().unwrap().image_file(&rel);
+            match found {
+                Some((bytes, mime)) => tauri::http::Response::builder()
+                    .header("Content-Type", mime)
+                    .header("Cache-Control", "no-cache")
+                    .header("Access-Control-Allow-Origin", "*")
+                    .body(bytes)
+                    .unwrap(),
+                None => tauri::http::Response::builder().status(404).body(Vec::new()).unwrap(),
+            }
+        })
         .setup(|app| {
             let handle = app.handle();
             let cfg = handle.path().app_config_dir()?;
@@ -359,7 +438,7 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
-            init, set_state, set_theme, set_pinned, list_fonts, check_update, install_update, set_notes_dir, note_created, list_notes, read_note, create_note, save_note, note_exists,
+            init, set_state, set_theme, set_pinned, save_image, image_stats, clean_images, reveal, open_url, list_fonts, check_update, install_update, set_notes_dir, note_created, list_notes, read_note, create_note, save_note, note_exists,
             drop_if_empty, trash_note, open_folder, ready, quit
         ])
         .run(tauri::generate_context!())
