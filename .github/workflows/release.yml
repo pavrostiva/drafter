@@ -1,0 +1,67 @@
+# Builds Drafter for Windows and publishes it straight to GitHub Releases.
+#
+# Storage rules (keep them for every new workflow):
+#  - finished builds go to Releases only; never duplicate them with upload-artifact
+#  - if an artifact is ever really needed, use retention-days: 1
+#  - no actions/cache and no intermediate files kept
+#  - runs only on GitHub-hosted free runners
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'scripts/**', '.gitignore']
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # First release is 1.0.0, every following build bumps the patch number.
+      - name: Compute version
+        id: ver
+        run: |
+          git fetch --tags --force
+          last=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1)
+          if [ -z "$last" ]; then
+            next="1.0.0"
+          else
+            IFS=. read -r major minor patch <<< "${last#v}"
+            next="$major.$minor.$((patch + 1))"
+          fi
+          echo "version=$next" >> "$GITHUB_OUTPUT"
+          sed -i -E "0,/^version = \".*\"/s//version = \"$next\"/" src-tauri/Cargo.toml
+          echo "Building $next"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build
+        run: npx --yes @tauri-apps/cli@2 build --bundles nsis
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          setup=$(ls src-tauri/target/release/bundle/nsis/*-setup.exe)
+          cp "$setup" "Drafter-Setup-$VERSION.exe"
+          cp src-tauri/target/release/drafter.exe "Drafter-$VERSION-portable.exe"
+          gh release create "v$VERSION" "Drafter-Setup-$VERSION.exe" "Drafter-$VERSION-portable.exe" \
+            --target "$GITHUB_SHA" --title "Drafter $VERSION" \
+            --notes "Installer: Drafter-Setup-$VERSION.exe. Portable (no install): Drafter-$VERSION-portable.exe. Requires Windows 10/11 (WebView2 is built in)."
