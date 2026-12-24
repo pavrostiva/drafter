@@ -48,8 +48,9 @@ class CheckWidget extends WidgetType {
 }
 
 class ImageWidget extends WidgetType {
-  constructor(url, path) { super(); this.url = url; this.path = path; }
-  eq(o) { return o.url === this.url; }
+  constructor(url, path, opts) { super(); this.url = url; this.path = path; this.opts = opts; }
+  eq(o) { return o.url === this.url && o.path === this.path; }
+  ignoreEvent(e) { return e.type === 'mousedown' || e.type === 'dblclick'; }
   toDOM(view) {
     const img = document.createElement('img');
     img.className = 'cm-img';
@@ -57,6 +58,13 @@ class ImageWidget extends WidgetType {
     img.dataset.path = this.path;
     img.draggable = false;
     img.addEventListener('load', () => view.requestMeasure());
+    if (this.opts.picked && this.opts.picked() === this.path) img.classList.add('picked');
+    img.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      view.focus();
+      if (this.opts.pick) this.opts.pick(this.path, img);
+    });
     return img;
   }
 }
@@ -164,7 +172,7 @@ function build(view, opts) {
           for (let c = node.node.firstChild; c; c = c.nextSibling) if (c.name === 'URL') { url = c; break; }
           const src = url && doc.sliceString(url.from, url.to).replace(/^<|>$/g, '');
           const img = src && opts.resolveImage ? opts.resolveImage(src) : null;
-          if (img && !touches(node.from, node.to)) widget(node.from, node.to, new ImageWidget(img.url, img.path));
+          if (img && !touches(node.from, node.to)) widget(node.from, node.to, new ImageWidget(img.url, img.path, opts));
           else mark(node.from, node.to, 'cm-fmt');
           return false;
         } else if (name === 'Table') {

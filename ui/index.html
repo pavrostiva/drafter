@@ -67,7 +67,9 @@
         <h2 id="sTitle"></h2>
         <button id="sClose" class="icon sm" aria-label="Close"><svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
       </div>
+      <div class="tabs seg" id="tabs"><button data-tab="general"></button><button data-tab="editor"></button><button data-tab="keys"></button></div>
       <div class="card-body">
+        <div class="pane on" data-pane="general">
         <section>
           <h3 id="sFolder"></h3>
           <div class="path" id="sPath"></div>
@@ -83,6 +85,16 @@
           <div class="line"><span id="sThemeLbl"></span>
             <div class="seg" id="themeSeg"><button data-theme="auto"></button><button data-theme="light"></button><button data-theme="dark"></button></div>
           </div>
+        </section>
+        <section>
+          <h3 id="sUpd"></h3>
+          <div class="line"><span id="updText"></span><button id="updBtn" class="btn"></button></div>
+          <label class="line"><span id="sAutoLbl"></span><input type="checkbox" id="sAuto" class="switch"></label>
+        </section>
+        </div>
+        <div class="pane" data-pane="editor">
+        <section>
+          <h3 id="sText"></h3>
           <label class="line"><span id="sCharsLbl"></span><input type="checkbox" id="sChars" class="switch"></label>
           <label class="line"><span id="sSizeLbl"></span><input type="number" id="sSize" min="11" max="36" class="num"></label>
           <label class="line"><span id="sMdLbl"></span><input type="checkbox" id="sMd" class="switch"></label>
@@ -96,15 +108,13 @@
           <h3 id="sImg"></h3>
           <div class="line"><span id="imgText"></span><button id="imgClean" class="btn"></button></div>
         </section>
-        <section>
-          <h3 id="sUpd"></h3>
-          <div class="line"><span id="updText"></span><button id="updBtn" class="btn"></button></div>
-          <label class="line"><span id="sAutoLbl"></span><input type="checkbox" id="sAuto" class="switch"></label>
-        </section>
+        </div>
+        <div class="pane" data-pane="keys">
         <section>
           <div class="line"><h3 id="sKeys"></h3><button id="sKeysReset" class="btn ghost small"></button></div>
           <div id="keyRows"></div>
         </section>
+        </div>
       </div>
     </div>
   </div>

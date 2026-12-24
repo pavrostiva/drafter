@@ -282,6 +282,22 @@ fn reveal(app: State<App>, path: String) -> Result<(), String> {
     Ok(())
 }
 
+/// Puts an image file on the system clipboard as a bitmap.
+#[tauri::command]
+async fn copy_image(app: State<'_, App>, path: String) -> Result<(), String> {
+    let _abs = app.store.read().unwrap().absolute(&path)?;
+    #[cfg(windows)]
+    {
+        let img = image::open(&_abs).map_err(|e| e.to_string())?.to_rgba8();
+        let (w, h) = img.dimensions();
+        arboard::Clipboard::new()
+            .and_then(|mut c| c.set_image(arboard::ImageData { width: w as usize, height: h as usize, bytes: std::borrow::Cow::Owned(img.into_raw()) }))
+            .map_err(|e| e.to_string())
+    }
+    #[cfg(not(windows))]
+    Err("unsupported".into())
+}
+
 /// Opens a web or mail link in the default application.
 #[tauri::command]
 fn open_url(url: String) -> Result<(), String> {
@@ -438,7 +454,7 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
-            init, set_state, set_theme, set_pinned, save_image, image_stats, clean_images, reveal, open_url, list_fonts, check_update, install_update, set_notes_dir, note_created, list_notes, read_note, create_note, save_note, note_exists,
+            init, set_state, set_theme, set_pinned, save_image, image_stats, clean_images, reveal, copy_image, open_url, list_fonts, check_update, install_update, set_notes_dir, note_created, list_notes, read_note, create_note, save_note, note_exists,
             drop_if_empty, trash_note, open_folder, ready, quit
         ])
         .run(tauri::generate_context!())
