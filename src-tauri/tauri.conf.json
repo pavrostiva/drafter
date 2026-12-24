@@ -23,7 +23,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: drafter: http://drafter.localhost https://drafter.localhost; connect-src ipc: http://ipc.localhost drafter: http://drafter.localhost https://drafter.localhost"
+      "csp": "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: blob: drafter: http://drafter.localhost https://drafter.localhost; connect-src ipc: http://ipc.localhost drafter: http://drafter.localhost https://drafter.localhost"
     }
   },
   "bundle": {
