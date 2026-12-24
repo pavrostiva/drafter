@@ -15,7 +15,7 @@ const I18N = {
     sSize: 'Размер текста', sFont: 'Шрифт', sFontPh: 'Системный', sFontFind: 'Найти шрифт', sUpd: 'Обновления', check: 'Проверить', checking: 'Проверяю…', upToDate: 'Установлена последняя версия', newVer: 'Доступна версия', install: 'Обновить', downloading: 'Скачиваю…', updFail: 'Не удалось проверить', sAuto: 'Проверять при запуске', sKeys: 'Горячие клавиши', sReset: 'Сбросить',
     pressKeys: 'Нажмите клавиши…', used: 'Уже занято', needMod: 'Нужен Ctrl или Alt', chars: 'симв.',
     a_newNote: 'Новая заметка', a_toggleList: 'Список заметок', a_find: 'Поиск в заметке',
-    a_findAll: 'Поиск по всем заметкам', a_nextNote: 'Следующая заметка', a_prevNote: 'Предыдущая заметка', sTheme: 'Тема', a_read: 'Режим чтения', readOn: 'Режим чтения', readOff: 'Вернуться к редактированию', sMd: 'Вставлять страницы из веба как Markdown', sImg: 'Картинки', imgNone: 'Картинок нет', imgClean: 'Удалить неиспользуемые', imgClean0: 'Нечего удалять', copyImg: 'Копировать картинку', showFolder: 'Показать в папке', ctxSelect: 'Выбрать', ctxDelete: 'Удалить…', copyCode: 'Копировать', copied: 'Готово', errImg: 'Не удалось сохранить картинку', copiedImg: 'Картинка скопирована', errCopy: 'Не удалось скопировать картинку', cleanTitle: 'Удалить неиспользуемые картинки?', cleaned: 'Удалено картинок:', tAuto: 'Авто', tLight: 'Светлая', tDark: 'Тёмная', select: 'Выбрать заметки', selAll: 'Выбрать все', delete: 'Удалить', cancel: 'Отмена', confirmText: 'Они будут перемещены в корзину Windows.', errDel: 'Не удалось удалить', a_pin: 'Поверх всех окон', pin: 'Поверх всех окон', unpin: 'Открепить',
+    a_findAll: 'Поиск по всем заметкам', a_nextNote: 'Следующая заметка', a_prevNote: 'Предыдущая заметка', sTheme: 'Тема', sStrip: 'Миниатюры картинок под текстом', a_read: 'Режим чтения', readOn: 'Режим чтения', readOff: 'Вернуться к редактированию', sMd: 'Вставлять страницы из веба как Markdown', sImg: 'Картинки', imgNone: 'Картинок нет', imgClean: 'Удалить неиспользуемые', imgClean0: 'Нечего удалять', copyImg: 'Копировать картинку', showFolder: 'Показать в папке', ctxSelect: 'Выбрать', ctxDelete: 'Удалить…', copyCode: 'Копировать', copied: 'Готово', errImg: 'Не удалось сохранить картинку', copiedImg: 'Картинка скопирована', errCopy: 'Не удалось скопировать картинку', cleanTitle: 'Удалить неиспользуемые картинки?', cleaned: 'Удалено картинок:', tAuto: 'Авто', tLight: 'Светлая', tDark: 'Тёмная', select: 'Выбрать заметки', selAll: 'Выбрать все', delete: 'Удалить', cancel: 'Отмена', confirmText: 'Они будут перемещены в корзину Windows.', errDel: 'Не удалось удалить', a_pin: 'Поверх всех окон', pin: 'Поверх всех окон', unpin: 'Открепить',
     pickFolder: 'Папка для заметок',
   },
   en: {
@@ -28,7 +28,7 @@ const I18N = {
     sSize: 'Text size', sFont: 'Font', sFontPh: 'System default', sFontFind: 'Find a font', sUpd: 'Updates', check: 'Check now', checking: 'Checking…', upToDate: 'You have the latest version', newVer: 'Version available:', install: 'Update', downloading: 'Downloading…', updFail: 'Could not check', sAuto: 'Check on startup', sKeys: 'Shortcuts', sReset: 'Reset',
     pressKeys: 'Press keys…', used: 'Already used', needMod: 'Needs Ctrl or Alt', chars: 'chars',
     a_newNote: 'New note', a_toggleList: 'Notes list', a_find: 'Find in note',
-    a_findAll: 'Search all notes', a_nextNote: 'Next note', a_prevNote: 'Previous note', sTheme: 'Theme', a_read: 'Reading mode', readOn: 'Reading mode', readOff: 'Back to editing', sMd: 'Paste web pages as Markdown', sImg: 'Images', imgNone: 'No images', imgClean: 'Remove unused', imgClean0: 'Nothing to remove', copyImg: 'Copy image', showFolder: 'Show in folder', ctxSelect: 'Select', ctxDelete: 'Delete…', copyCode: 'Copy', copied: 'Done', errImg: 'Could not save the image', copiedImg: 'Image copied', errCopy: 'Could not copy the image', cleanTitle: 'Remove unused images?', cleaned: 'Images removed:', tAuto: 'Auto', tLight: 'Light', tDark: 'Dark', select: 'Select notes', selAll: 'Select all', delete: 'Delete', cancel: 'Cancel', confirmText: 'They will be moved to the Recycle Bin.', errDel: 'Could not delete', a_pin: 'Keep on top', pin: 'Keep on top', unpin: 'Unpin',
+    a_findAll: 'Search all notes', a_nextNote: 'Next note', a_prevNote: 'Previous note', sTheme: 'Theme', sStrip: 'Image thumbnails under the text', a_read: 'Reading mode', readOn: 'Reading mode', readOff: 'Back to editing', sMd: 'Paste web pages as Markdown', sImg: 'Images', imgNone: 'No images', imgClean: 'Remove unused', imgClean0: 'Nothing to remove', copyImg: 'Copy image', showFolder: 'Show in folder', ctxSelect: 'Select', ctxDelete: 'Delete…', copyCode: 'Copy', copied: 'Done', errImg: 'Could not save the image', copiedImg: 'Image copied', errCopy: 'Could not copy the image', cleanTitle: 'Remove unused images?', cleaned: 'Images removed:', tAuto: 'Auto', tLight: 'Light', tDark: 'Dark', select: 'Select notes', selAll: 'Select all', delete: 'Delete', cancel: 'Cancel', confirmText: 'They will be moved to the Recycle Bin.', errDel: 'Could not delete', a_pin: 'Keep on top', pin: 'Keep on top', unpin: 'Unpin',
     pickFolder: 'Notes folder',
   },
 }[LANG];
@@ -547,6 +547,10 @@ let stripKey = '';
 let stripTimer = null;
 
 function renderStrip() {
+  if (!info.state.showStrip) {
+    if (stripKey) { stripKey = ''; $('strip').textContent = ''; $('page').classList.remove('has-strip'); }
+    return;
+  }
   const paths = [];
   const re = /!\[[^\]]*\]\(([^)\s]+)\)/g;
   for (let m; (m = re.exec(editor.value)) && paths.length < 30;) {
@@ -684,6 +688,7 @@ $('imgClean').addEventListener('click', async () => {
   try { toast(`${I18N.cleaned} ${await invoke('clean_images')}`); } catch (e) { toast(`${I18N.errDel}: ${e}`); }
   refreshImageStats();
 });
+$('sStrip').addEventListener('change', (e) => { setState({ showStrip: e.target.checked }); stripKey = ''; renderStrip(); });
 $('sMd').addEventListener('change', (e) => setState({ mdPaste: e.target.checked }));
 
 /* ---------- pin on top ---------- */
@@ -964,6 +969,7 @@ function openSettings() {
   $('fontPanel').classList.remove('open');
   $('sAuto').checked = info.state.autoUpdate !== false;
   $('sMd').checked = info.state.mdPaste !== false;
+  $('sStrip').checked = !!info.state.showStrip;
   refreshImageStats();
   renderUpdate();
   renderKeyRows();
@@ -1147,6 +1153,7 @@ async function start() {
   $('sUpd').textContent = I18N.sUpd;
   $('sImg').textContent = I18N.sImg;
   $('sMdLbl').textContent = I18N.sMd;
+  $('sStripLbl').textContent = I18N.sStrip;
   $('mode').title = I18N.readOn;
   $('sThemeLbl').textContent = I18N.sTheme;
   document.querySelector('#themeSeg [data-theme=auto]').textContent = I18N.tAuto;

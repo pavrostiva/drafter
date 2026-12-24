@@ -28,7 +28,7 @@ Pasting a page or an answer copied from a website converts it to Markdown, so he
 
 ## Images
 
-Paste an image or drop a file into a note. The original file is stored unchanged in the `assets` folder next to the note and linked from the text. Right-click an image, in the rendered view or on its line in the editor, to copy it to the clipboard or show it in Explorer.
+Paste an image or drop a file into a note. The original file is stored unchanged in the `assets` folder next to the note and linked from the text. Right-click an image, in the rendered view or on its line in the editor, to copy it to the clipboard or show it in Explorer. Ctrl+C copies the picked image too. An optional strip of thumbnails under the editor can be turned on in settings.
 
 Images stay on disk when you delete the note that used them. Settings shows how many images there are, how much space they take and how many are no longer used, and can send the unused ones to the Recycle Bin.
 
