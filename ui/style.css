@@ -252,5 +252,5 @@ body.reading #editor { display: none; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* header visibility */
-body.h-mode #mode, body.h-pin #pin, body.h-new #new { display: none; }
+body.h-toggle #toggle, body.h-mode #mode, body.h-pin #pin, body.h-new #new { display: none; }
 body.h-title #title { visibility: hidden; }
