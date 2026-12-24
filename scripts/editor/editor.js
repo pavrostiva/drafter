@@ -1,0 +1,286 @@
+// Live-preview Markdown editor. The document stays plain Markdown; marks are
+// only hidden visually on lines the caret is not on.
+import { EditorState, StateEffect, StateField } from '@codemirror/state';
+import { Decoration, EditorView, ViewPlugin, WidgetType, keymap } from '@codemirror/view';
+import { history, historyKeymap, indentLess, indentMore, insertTab, standardKeymap } from '@codemirror/commands';
+import { indentUnit, syntaxTree } from '@codemirror/language';
+import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
+
+const hide = Decoration.replace({});
+
+class BulletWidget extends WidgetType {
+  eq() { return true; }
+  toDOM() {
+    const s = document.createElement('span');
+    s.className = 'cm-bullet';
+    s.textContent = '•';
+    return s;
+  }
+}
+
+class RuleWidget extends WidgetType {
+  eq() { return true; }
+  toDOM() {
+    const s = document.createElement('span');
+    s.className = 'cm-hr';
+    return s;
+  }
+}
+
+class CheckWidget extends WidgetType {
+  constructor(checked) { super(); this.checked = checked; }
+  eq(o) { return o.checked === this.checked; }
+  toDOM(view) {
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.className = 'cm-task';
+    box.checked = this.checked;
+    box.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      const pos = view.posAtDOM(box);
+      const cur = view.state.sliceDoc(pos, pos + 3);
+      if (!/^\[[ xX]\]$/.test(cur)) return;
+      view.dispatch({ changes: { from: pos + 1, to: pos + 2, insert: this.checked ? ' ' : 'x' } });
+    });
+    return box;
+  }
+  ignoreEvent() { return true; }
+}
+
+class ImageWidget extends WidgetType {
+  constructor(url, path) { super(); this.url = url; this.path = path; }
+  eq(o) { return o.url === this.url; }
+  toDOM(view) {
+    const img = document.createElement('img');
+    img.className = 'cm-img';
+    img.src = this.url;
+    img.dataset.path = this.path;
+    img.draggable = false;
+    img.addEventListener('load', () => view.requestMeasure());
+    return img;
+  }
+}
+
+function build(view, opts) {
+  const { state } = view;
+  const doc = state.doc;
+  const sel = view.hasFocus ? state.selection.ranges : [];
+  const touches = (from, to) => sel.some((r) => r.from <= to && r.to >= from);
+  const lineTouches = (from, to) => touches(doc.lineAt(from).from, doc.lineAt(to).to);
+  const out = [];
+  const seen = new Set();
+  const once = (key) => (seen.has(key) ? false : (seen.add(key), true));
+  const mark = (from, to, cls) => { if (from < to) out.push(Decoration.mark({ class: cls }).range(from, to)); };
+  const line = (pos, cls, style) => {
+    if (!once('l' + cls + pos)) return;
+    out.push(Decoration.line({ attributes: style ? { class: cls, style } : { class: cls } }).range(pos));
+  };
+  const conceal = (from, to) => { if (from < to && once('h' + from + ':' + to)) out.push(hide.range(from, to)); };
+  const widget = (from, to, w) => { if (once('w' + from + ':' + to)) out.push(Decoration.replace({ widget: w }).range(from, to)); };
+  const spaceAfter = (pos, lineEnd) => (pos < lineEnd && doc.sliceString(pos, pos + 1) === ' ' ? 1 : 0);
+
+  for (const { from, to } of view.visibleRanges) {
+    syntaxTree(state).iterate({
+      from, to,
+      enter: (node) => {
+        const name = node.name;
+        let m;
+        if ((m = /^ATXHeading([1-6])$/.exec(name))) {
+          line(doc.lineAt(node.from).from, 'cm-h cm-h' + m[1]);
+        } else if (name === 'SetextHeading1' || name === 'SetextHeading2') {
+          line(doc.lineAt(node.from).from, 'cm-h cm-h' + name.slice(-1));
+        } else if (name === 'HeaderMark' && node.node.parent && /^ATX/.test(node.node.parent.name)) {
+          const l = doc.lineAt(node.from);
+          if (lineTouches(node.from, node.to)) mark(node.from, node.to, 'cm-fmt');
+          else conceal(node.from, node.to + spaceAfter(node.to, l.to));
+        } else if (name === 'StrongEmphasis') mark(node.from, node.to, 'cm-strong');
+        else if (name === 'Emphasis') mark(node.from, node.to, 'cm-em');
+        else if (name === 'Strikethrough') mark(node.from, node.to, 'cm-strike');
+        else if (name === 'InlineCode') mark(node.from, node.to, 'cm-icode');
+        else if (name === 'EmphasisMark' || name === 'StrikethroughMark' || (name === 'CodeMark' && node.node.parent.name === 'InlineCode')) {
+          const p = node.node.parent;
+          if (touches(p.from, p.to)) mark(node.from, node.to, 'cm-fmt');
+          else conceal(node.from, node.to);
+        } else if (name === 'FencedCode') {
+          const first = doc.lineAt(node.from).number, last = doc.lineAt(node.to).number;
+          const inside = touches(node.from, node.to);
+          const closed = last > first && /^\s*(`{3,}|~{3,})\s*$/.test(doc.line(last).text);
+          const top = inside ? first : first + 1;
+          const bottom = inside || !closed ? last : last - 1;
+          for (let n = first; n <= last; n++) {
+            const l = doc.line(n);
+            if (l.to < from || l.from > to) continue;
+            const fence = !inside && (n === first || (closed && n === last));
+            let cls = 'cm-cb';
+            if (fence) cls += ' cm-cb-fence';
+            if (n === top) cls += ' cm-cb-top';
+            if (n === bottom) cls += ' cm-cb-bottom';
+            line(l.from, cls);
+            if (fence) conceal(l.from, l.to);
+            else if (inside && (n === first || (closed && n === last))) mark(l.from, l.to, 'cm-fmt');
+          }
+          return false;
+        } else if (name === 'Blockquote') {
+          const a = doc.lineAt(node.from).number, b = doc.lineAt(node.to).number;
+          for (let n = a; n <= b; n++) { const l = doc.line(n); if (l.to >= from && l.from <= to) line(l.from, 'cm-quote'); }
+        } else if (name === 'QuoteMark') {
+          const l = doc.lineAt(node.from);
+          if (lineTouches(node.from, node.to)) mark(node.from, node.to, 'cm-fmt');
+          else conceal(node.from, node.to + spaceAfter(node.to, l.to));
+        } else if (name === 'ListMark') {
+          const l = doc.lineAt(node.from);
+          const list = node.node.parent && node.node.parent.parent;
+          const bullet = list && list.name === 'BulletList';
+          const w = node.to - l.from + 1;
+          line(l.from, 'cm-li', `padding-left:${w}ch;text-indent:-${w}ch`);
+          if (bullet && !lineTouches(node.from, node.to)) widget(node.from, node.to, new BulletWidget());
+          else mark(node.from, node.to, 'cm-fmt');
+        } else if (name === 'TaskMarker') {
+          const l = doc.lineAt(node.from);
+          const checked = /x/i.test(doc.sliceString(node.from, node.to));
+          if (checked) mark(Math.min(node.to + 1, l.to), l.to, 'cm-done');
+          if (!lineTouches(node.from, node.to)) widget(node.from, node.to, new CheckWidget(checked));
+          else mark(node.from, node.to, 'cm-fmt');
+        } else if (name === 'HorizontalRule') {
+          const l = doc.lineAt(node.from);
+          if (lineTouches(node.from, node.to)) mark(node.from, node.to, 'cm-fmt');
+          else widget(l.from, l.to, new RuleWidget());
+        } else if (name === 'Link') {
+          const marks = [];
+          let url = null;
+          for (let c = node.node.firstChild; c; c = c.nextSibling) {
+            if (c.name === 'LinkMark') marks.push(c);
+            else if (c.name === 'URL' && !url) url = c;
+          }
+          if (url && marks.length >= 2) {
+            mark(marks[0].to, marks[1].from, 'cm-link');
+            if (touches(node.from, node.to)) { mark(marks[0].from, marks[0].to, 'cm-fmt'); mark(marks[1].from, node.to, 'cm-fmt'); }
+            else { conceal(marks[0].from, marks[0].to); conceal(marks[1].from, node.to); }
+          }
+        } else if (name === 'Autolink') mark(node.from, node.to, 'cm-link');
+        else if (name === 'URL' && node.node.parent && node.node.parent.name !== 'Link' && node.node.parent.name !== 'Image' && node.node.parent.name !== 'Autolink' && node.node.parent.name !== 'LinkReference') mark(node.from, node.to, 'cm-link');
+        else if (name === 'Image') {
+          let url = null;
+          for (let c = node.node.firstChild; c; c = c.nextSibling) if (c.name === 'URL') { url = c; break; }
+          const src = url && doc.sliceString(url.from, url.to).replace(/^<|>$/g, '');
+          const img = src && opts.resolveImage ? opts.resolveImage(src) : null;
+          if (img && !touches(node.from, node.to)) widget(node.from, node.to, new ImageWidget(img.url, img.path));
+          else mark(node.from, node.to, 'cm-fmt');
+          return false;
+        } else if (name === 'Table') {
+          const a = doc.lineAt(node.from).number, b = doc.lineAt(node.to).number;
+          for (let n = a; n <= b; n++) { const l = doc.line(n); if (l.to >= from && l.from <= to) line(l.from, n === a ? 'cm-tbl cm-tbl-head' : 'cm-tbl'); }
+        }
+      },
+    });
+  }
+  return Decoration.set(out, true);
+}
+
+const preview = (opts) => ViewPlugin.fromClass(class {
+  constructor(view) { this.decorations = build(view, opts); }
+  update(u) {
+    if (u.docChanged || u.viewportChanged || u.selectionSet || u.focusChanged || syntaxTree(u.startState) !== syntaxTree(u.state)) {
+      this.decorations = build(u.view, opts);
+    }
+  }
+}, { decorations: (v) => v.decorations });
+
+const setFind = StateEffect.define();
+const findField = StateField.define({
+  create: () => Decoration.none,
+  update(value, tr) {
+    value = value.map(tr.changes);
+    for (const e of tr.effects) {
+      if (!e.is(setFind)) continue;
+      const { ranges, cur } = e.value;
+      value = Decoration.set(ranges.map(([a, b], i) => Decoration.mark({ class: i === cur ? 'cm-find cm-find-cur' : 'cm-find' }).range(a, b)), true);
+    }
+    return value;
+  },
+  provide: (f) => EditorView.decorations.from(f),
+});
+
+function linkAt(state, pos) {
+  for (let n = syntaxTree(state).resolveInner(pos, 1); n; n = n.parent) {
+    if (n.name === 'Link' || n.name === 'Autolink') {
+      for (let c = n.firstChild; c; c = c.nextSibling) if (c.name === 'URL') return state.sliceDoc(c.from, c.to);
+      return null;
+    }
+    if (n.name === 'URL') return state.sliceDoc(n.from, n.to);
+  }
+  return null;
+}
+
+const tab = (view) => {
+  const { state } = view;
+  if (state.selection.ranges.some((r) => !r.empty)) return indentMore(view);
+  if (/^\s*([-*+]|\d+[.)])\s/.test(state.doc.lineAt(state.selection.main.head).text)) return indentMore(view);
+  return insertTab(view);
+};
+
+export function create(parent, opts = {}) {
+  const listeners = {};
+  const fire = (type, e) => { for (const f of listeners[type] || []) f(e); return e.defaultPrevented; };
+
+  const extensions = [
+    history(),
+    markdown({ base: markdownLanguage }),
+    keymap.of([{ key: 'Tab', run: tab }, { key: 'Shift-Tab', run: indentLess }, ...standardKeymap, ...historyKeymap]),
+    indentUnit.of('    '),
+    EditorState.tabSize.of(4),
+    EditorView.lineWrapping,
+    EditorView.contentAttributes.of({ spellcheck: 'false', autocorrect: 'off', autocapitalize: 'off' }),
+    preview(opts),
+    findField,
+    EditorView.updateListener.of((u) => { if (u.docChanged) fire('input', new Event('input')); }),
+    EditorView.domEventHandlers({
+      paste: (e) => fire('paste', e),
+      drop: (e) => fire('drop', e),
+      dragover: (e) => fire('dragover', e),
+      keydown: (e) => { fire('keydown', e); return false; },
+      blur: (e) => { fire('blur', e); return false; },
+      mousedown: (e, view) => {
+        if (e.button !== 0 || !(e.ctrlKey || e.metaKey)) return false;
+        const pos = view.posAtCoords({ x: e.clientX, y: e.clientY });
+        const url = pos == null ? null : linkAt(view.state, pos);
+        if (!url || !opts.openUrl) return false;
+        e.preventDefault();
+        opts.openUrl(url.replace(/^<|>$/g, ''));
+        return true;
+      },
+    }),
+  ];
+
+  const make = (text) => EditorState.create({ doc: text, extensions });
+  const view = new EditorView({ parent, state: make('') });
+  const select = () => view.state.selection.main;
+
+  return {
+    view,
+    dom: view.dom,
+    get value() { return view.state.doc.toString(); },
+    // Loading a note replaces the whole state, which also clears the undo history.
+    set value(text) { view.setState(make(text)); },
+    get length() { return view.state.doc.length; },
+    get selectionStart() { return select().from; },
+    get selectionEnd() { return select().to; },
+    setSelectionRange(a, b) { view.dispatch({ selection: { anchor: a, head: b } }); },
+    focus() { view.focus(); },
+    toEnd() {
+      const n = view.state.doc.length;
+      view.dispatch({ selection: { anchor: n }, effects: EditorView.scrollIntoView(n, { y: 'end' }) });
+    },
+    insertText(text) {
+      view.dispatch({ ...view.state.replaceSelection(text), scrollIntoView: true, userEvent: 'input.paste' });
+    },
+    setHighlights(ranges, cur) { view.dispatch({ effects: setFind.of({ ranges, cur }) }); },
+    reveal(pos) { view.dispatch({ effects: EditorView.scrollIntoView(pos, { y: 'center' }) }); },
+    refresh() { view.requestMeasure(); },
+    addEventListener(type, fn, options) {
+      if (type === 'wheel') view.dom.addEventListener('wheel', fn, options);
+      else if (type === 'scroll') view.scrollDOM.addEventListener('scroll', fn);
+      else (listeners[type] ||= []).push(fn);
+    },
+  };
+}

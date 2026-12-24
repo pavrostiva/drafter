@@ -20,15 +20,19 @@ Drafter/
 
 Only the note you are looking at is kept in memory.
 
-## Writing and reading
+## Writing
 
-Switch between editing and a rendered view with the eye button or `Ctrl+E`. The rendered view handles headings, lists, tables, code blocks with a copy button, quotes and images.
+You write in the same place you read. Headings, bold text, lists, quotes, code blocks, checkboxes and images appear formatted as you type. The Markdown marks (`#`, `**`, backticks) show up only on the line where the caret is, so you can still edit them. The file on disk is ordinary Markdown.
+
+Lists continue when you press Enter, Tab nests an item, and `- [ ]` makes a checkbox you can click. Ctrl+click opens a link.
+
+`Ctrl+E` switches to a read-only view of the whole note, for when you want to scroll through a long answer.
 
 Pasting a page or an answer copied from a website converts it to Markdown, so headings, lists, code and tables survive. `Ctrl+Shift+V` pastes plain text instead.
 
 ## Images
 
-Paste an image or drop a file into a note. The original file is stored unchanged in the `assets` folder next to the note and linked from the text. Right-click an image, in the rendered view or on its line in the editor, to copy it to the clipboard or show it in Explorer. Ctrl+C copies the picked image too. An optional strip of thumbnails under the editor can be turned on in settings.
+Paste an image or drop a file into a note. The original file is stored unchanged in the `assets` folder next to the note and linked from the text. Right-click an image to copy it to the clipboard or show it in Explorer. Ctrl+C copies the image on the caret line or the one you clicked in the reading view.
 
 Images stay on disk when you delete the note that used them. Settings shows how many images there are, how much space they take and how many are no longer used, and can send the unused ones to the Recycle Bin.
 

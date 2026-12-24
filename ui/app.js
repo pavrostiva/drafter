@@ -15,7 +15,7 @@ const I18N = {
     sSize: 'Размер текста', sFont: 'Шрифт', sFontPh: 'Системный', sFontFind: 'Найти шрифт', sUpd: 'Обновления', check: 'Проверить', checking: 'Проверяю…', upToDate: 'Установлена последняя версия', newVer: 'Доступна версия', install: 'Обновить', downloading: 'Скачиваю…', updFail: 'Не удалось проверить', sAuto: 'Проверять при запуске', sKeys: 'Горячие клавиши', sReset: 'Сбросить',
     pressKeys: 'Нажмите клавиши…', used: 'Уже занято', needMod: 'Нужен Ctrl или Alt', chars: 'симв.',
     a_newNote: 'Новая заметка', a_toggleList: 'Список заметок', a_find: 'Поиск в заметке',
-    a_findAll: 'Поиск по всем заметкам', a_nextNote: 'Следующая заметка', a_prevNote: 'Предыдущая заметка', sTheme: 'Тема', sStrip: 'Миниатюры картинок под текстом', a_read: 'Режим чтения', readOn: 'Режим чтения', readOff: 'Вернуться к редактированию', sMd: 'Вставлять страницы из веба как Markdown', sImg: 'Картинки', imgNone: 'Картинок нет', imgClean: 'Удалить неиспользуемые', imgClean0: 'Нечего удалять', copyImg: 'Копировать картинку', showFolder: 'Показать в папке', ctxSelect: 'Выбрать', ctxDelete: 'Удалить…', copyCode: 'Копировать', copied: 'Готово', errImg: 'Не удалось сохранить картинку', copiedImg: 'Картинка скопирована', errCopy: 'Не удалось скопировать картинку', cleanTitle: 'Удалить неиспользуемые картинки?', cleaned: 'Удалено картинок:', tAuto: 'Авто', tLight: 'Светлая', tDark: 'Тёмная', select: 'Выбрать заметки', selAll: 'Выбрать все', delete: 'Удалить', cancel: 'Отмена', confirmText: 'Они будут перемещены в корзину Windows.', errDel: 'Не удалось удалить', a_pin: 'Поверх всех окон', pin: 'Поверх всех окон', unpin: 'Открепить',
+    a_findAll: 'Поиск по всем заметкам', a_nextNote: 'Следующая заметка', a_prevNote: 'Предыдущая заметка', sTheme: 'Тема', a_read: 'Режим чтения', readOn: 'Режим чтения', readOff: 'Вернуться к редактированию', sMd: 'Вставлять страницы из веба как Markdown', sImg: 'Картинки', imgNone: 'Картинок нет', imgClean: 'Удалить неиспользуемые', imgClean0: 'Нечего удалять', copyImg: 'Копировать картинку', showFolder: 'Показать в папке', ctxSelect: 'Выбрать', ctxDelete: 'Удалить…', copyCode: 'Копировать', copied: 'Готово', errImg: 'Не удалось сохранить картинку', copiedImg: 'Картинка скопирована', errCopy: 'Не удалось скопировать картинку', cleanTitle: 'Удалить неиспользуемые картинки?', cleaned: 'Удалено картинок:', tAuto: 'Авто', tLight: 'Светлая', tDark: 'Тёмная', select: 'Выбрать заметки', selAll: 'Выбрать все', delete: 'Удалить', cancel: 'Отмена', confirmText: 'Они будут перемещены в корзину Windows.', errDel: 'Не удалось удалить', a_pin: 'Поверх всех окон', pin: 'Поверх всех окон', unpin: 'Открепить',
     pickFolder: 'Папка для заметок',
   },
   en: {
@@ -28,7 +28,7 @@ const I18N = {
     sSize: 'Text size', sFont: 'Font', sFontPh: 'System default', sFontFind: 'Find a font', sUpd: 'Updates', check: 'Check now', checking: 'Checking…', upToDate: 'You have the latest version', newVer: 'Version available:', install: 'Update', downloading: 'Downloading…', updFail: 'Could not check', sAuto: 'Check on startup', sKeys: 'Shortcuts', sReset: 'Reset',
     pressKeys: 'Press keys…', used: 'Already used', needMod: 'Needs Ctrl or Alt', chars: 'chars',
     a_newNote: 'New note', a_toggleList: 'Notes list', a_find: 'Find in note',
-    a_findAll: 'Search all notes', a_nextNote: 'Next note', a_prevNote: 'Previous note', sTheme: 'Theme', sStrip: 'Image thumbnails under the text', a_read: 'Reading mode', readOn: 'Reading mode', readOff: 'Back to editing', sMd: 'Paste web pages as Markdown', sImg: 'Images', imgNone: 'No images', imgClean: 'Remove unused', imgClean0: 'Nothing to remove', copyImg: 'Copy image', showFolder: 'Show in folder', ctxSelect: 'Select', ctxDelete: 'Delete…', copyCode: 'Copy', copied: 'Done', errImg: 'Could not save the image', copiedImg: 'Image copied', errCopy: 'Could not copy the image', cleanTitle: 'Remove unused images?', cleaned: 'Images removed:', tAuto: 'Auto', tLight: 'Light', tDark: 'Dark', select: 'Select notes', selAll: 'Select all', delete: 'Delete', cancel: 'Cancel', confirmText: 'They will be moved to the Recycle Bin.', errDel: 'Could not delete', a_pin: 'Keep on top', pin: 'Keep on top', unpin: 'Unpin',
+    a_findAll: 'Search all notes', a_nextNote: 'Next note', a_prevNote: 'Previous note', sTheme: 'Theme', a_read: 'Reading mode', readOn: 'Reading mode', readOff: 'Back to editing', sMd: 'Paste web pages as Markdown', sImg: 'Images', imgNone: 'No images', imgClean: 'Remove unused', imgClean0: 'Nothing to remove', copyImg: 'Copy image', showFolder: 'Show in folder', ctxSelect: 'Select', ctxDelete: 'Delete…', copyCode: 'Copy', copied: 'Done', errImg: 'Could not save the image', copiedImg: 'Image copied', errCopy: 'Could not copy the image', cleanTitle: 'Remove unused images?', cleaned: 'Images removed:', tAuto: 'Auto', tLight: 'Light', tDark: 'Dark', select: 'Select notes', selAll: 'Select all', delete: 'Delete', cancel: 'Cancel', confirmText: 'They will be moved to the Recycle Bin.', errDel: 'Could not delete', a_pin: 'Keep on top', pin: 'Keep on top', unpin: 'Unpin',
     pickFolder: 'Notes folder',
   },
 }[LANG];
@@ -56,7 +56,12 @@ function deleteTitle(n) {
 }
 
 const $ = (id) => document.getElementById(id);
-const editor = $('editor'), listEl = $('list'), search = $('search');
+const editorEl = $('editor'), listEl = $('list'), search = $('search');
+const inEditor = (t) => !!t && editorEl.contains(t);
+const editor = DrafterEditor.create(editorEl, {
+  resolveImage: (src) => { const path = resolveAsset(src); return path ? { path, url: assetUrl(path) } : null; },
+  openUrl: (url) => invoke('open_url', { url }).catch(() => {}),
+});
 const body = document.body;
 
 let cur = null;
@@ -142,7 +147,7 @@ function updateChars() {
   el.hidden = !on;
   if (!on) return;
   cancelAnimationFrame(charsFrame);
-  charsFrame = requestAnimationFrame(() => { el.textContent = `${compact(editor.value.length)} ${I18N.chars}`; });
+  charsFrame = requestAnimationFrame(() => { el.textContent = `${compact(editor.length)} ${I18N.chars}`; });
 }
 
 /* ---------- list ---------- */
@@ -198,9 +203,9 @@ async function refreshList() {
 /* ---------- notes ---------- */
 
 function swapAnim() {
-  editor.classList.remove('swap');
-  void editor.offsetWidth;
-  editor.classList.add('swap');
+  editorEl.classList.remove('swap');
+  void editorEl.offsetWidth;
+  editorEl.classList.add('swap');
 }
 
 // The header shows when the note was created, never when it was last edited.
@@ -223,11 +228,9 @@ async function openNote(name) {
   swapAnim();
   showTitle(name);
   updateChars();
-  renderStrip();
   setState({ lastNote: name });
   editor.focus();
-  editor.setSelectionRange(editor.value.length, editor.value.length);
-  editor.scrollTop = editor.scrollHeight;
+  editor.toEnd();
   if (sideOpen()) refreshList();
   if (findOpen) updateFind(false);
   if (body.classList.contains('reading')) renderReader();
@@ -503,7 +506,7 @@ window.addEventListener('keydown', (e) => {
   if (body.classList.contains('reading')) {
     const picked = $('reader').querySelector('img.picked');
     if (picked && window.getSelection().toString() === '') path = picked.dataset.path;
-  } else if (e.target === editor && editor.selectionStart === editor.selectionEnd) {
+  } else if (inEditor(e.target) && editor.selectionStart === editor.selectionEnd) {
     path = imageOnCaretLine();
   }
   if (path) { e.preventDefault(); copyImage(path); }
@@ -531,7 +534,7 @@ window.addEventListener('contextmenu', (e) => {
     showCtx(e.clientX, e.clientY, imageEntries(e.target.dataset.path));
     return;
   }
-  if (e.target === editor) {
+  if (inEditor(e.target)) {
     // Right click on a line with an image link offers image actions; elsewhere the normal menu stays.
     const path = imageOnCaretLine();
     if (path) {
@@ -540,43 +543,6 @@ window.addEventListener('contextmenu', (e) => {
     }
   }
 }, true);
-
-/* ---------- thumbnails under the editor ---------- */
-
-let stripKey = '';
-let stripTimer = null;
-
-function renderStrip() {
-  if (!info.state.showStrip) {
-    if (stripKey) { stripKey = ''; $('strip').textContent = ''; $('page').classList.remove('has-strip'); }
-    return;
-  }
-  const paths = [];
-  const re = /!\[[^\]]*\]\(([^)\s]+)\)/g;
-  for (let m; (m = re.exec(editor.value)) && paths.length < 30;) {
-    const p = resolveAsset(m[1]);
-    if (p && !paths.includes(p)) paths.push(p);
-  }
-  const key = cur + '|' + paths.join('|');
-  if (key === stripKey) return;
-  stripKey = key;
-  const el = $('strip');
-  el.textContent = '';
-  for (const p of paths) {
-    const img = document.createElement('img');
-    img.src = assetUrl(p);
-    img.dataset.path = p;
-    img.loading = 'lazy';
-    img.addEventListener('click', () => {
-      const r = img.getBoundingClientRect();
-      showCtx(r.left, Math.max(6, r.top - 90), imageEntries(p));
-    });
-    el.append(img);
-  }
-  $('page').classList.toggle('has-strip', paths.length > 0);
-}
-
-const updateStrip = () => { clearTimeout(stripTimer); stripTimer = setTimeout(renderStrip, 350); };
 
 /* ---------- images and rich paste ---------- */
 
@@ -591,10 +557,7 @@ function insertAtCaret(text, block = false) {
   editor.focus();
   // Block content (images, lists, code) starts on its own line.
   if (block && !atLineStart()) text = '\n' + (text.includes('\n\n') ? '\n' : '') + text;
-  if (!document.execCommand('insertText', false, text)) {
-    editor.setRangeText(text, editor.selectionStart, editor.selectionEnd, 'end');
-    editor.dispatchEvent(new Event('input'));
-  }
+  editor.insertText(text);
 }
 
 async function addImages(files) {
@@ -688,7 +651,6 @@ $('imgClean').addEventListener('click', async () => {
   try { toast(`${I18N.cleaned} ${await invoke('clean_images')}`); } catch (e) { toast(`${I18N.errDel}: ${e}`); }
   refreshImageStats();
 });
-$('sStrip').addEventListener('change', (e) => { setState({ showStrip: e.target.checked }); stripKey = ''; renderStrip(); });
 $('sMd').addEventListener('change', (e) => setState({ mdPaste: e.target.checked }));
 
 /* ---------- pin on top ---------- */
@@ -726,6 +688,7 @@ function applyFont() {
   const fam = (info.state.fontFamily || '').trim().replace(/["\\;{}]/g, '');
   if (fam) root.setProperty('--font', `"${fam}", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif`);
   else root.removeProperty('--font');
+  editor.refresh();
 }
 
 function setFont(px) {
@@ -737,27 +700,12 @@ function setFont(px) {
 
 /* ---------- find in note ---------- */
 
-const hl = $('hl'), q = $('q');
+const q = $('q');
 let findOpen = false, matches = [], mi = -1;
 
 function renderHighlights() {
-  hl.textContent = '';
-  const needle = q.value;
-  if (!findOpen || !needle) return;
-  const text = editor.value;
-  const frag = document.createDocumentFragment();
-  let last = 0;
-  matches.forEach((pos, i) => {
-    frag.append(text.slice(last, pos));
-    const m = document.createElement('mark');
-    m.textContent = text.slice(pos, pos + needle.length);
-    if (i === mi) m.className = 'cur';
-    frag.append(m);
-    last = pos + needle.length;
-  });
-  frag.append(text.slice(last) + '\n');
-  hl.append(frag);
-  hl.scrollTop = editor.scrollTop;
+  const n = q.value.length;
+  editor.setHighlights(findOpen && n ? matches.map((p) => [p, p + n]) : [], mi);
 }
 
 function updateFind(jump = true) {
@@ -778,12 +726,7 @@ function updateFind(jump = true) {
 }
 
 function revealCurrent() {
-  const m = hl.querySelector('mark.cur');
-  if (!m) return;
-  const top = m.offsetTop, h = editor.clientHeight;
-  if (top < editor.scrollTop + 40 || top > editor.scrollTop + h - 60) {
-    editor.scrollTo({ top: Math.max(0, top - h / 3), behavior: 'smooth' });
-  }
+  if (mi >= 0) editor.reveal(matches[mi]);
 }
 
 function stepFind(dir) {
@@ -813,7 +756,7 @@ function closeFind(focusEditor = true) {
   $('find').classList.remove('open');
   $('find').setAttribute('aria-hidden', 'true');
   renderHighlights();
-  if (focusEditor) editor.focus({ preventScroll: true });
+  if (focusEditor) editor.focus();
 }
 
 function findInAllNotes() {
@@ -836,7 +779,6 @@ $('next').addEventListener('click', () => stepFind(1));
 $('fclose').addEventListener('click', () => closeFind());
 $('scopeAll').addEventListener('click', findInAllNotes);
 $('scopeNote').addEventListener('click', () => q.focus());
-editor.addEventListener('scroll', () => { hl.scrollTop = editor.scrollTop; });
 
 /* ---------- shortcuts ---------- */
 
@@ -881,10 +823,7 @@ window.addEventListener('keydown', (e) => {
   const action = ACTIONS.find((a) => keys[a] === combo);
   if (action) { e.preventDefault(); ACTION_FN[action](); return; }
 
-  if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && e.target === editor) {
-    e.preventDefault();
-    document.execCommand('insertText', false, '\t');
-  } else if (combo === 'Ctrl+KeyS') { e.preventDefault(); flush(); }
+  if (combo === 'Ctrl+KeyS') { e.preventDefault(); flush(); }
   else if (combo === 'Ctrl+Comma') { e.preventDefault(); openSettings(); }
   else if (combo === 'Ctrl+Equal' || combo === 'Ctrl+NumpadAdd' || combo === 'Ctrl+Shift+Equal') { e.preventDefault(); setFont(fontSize() + 1); }
   else if (combo === 'Ctrl+Minus' || combo === 'Ctrl+NumpadSubtract') { e.preventDefault(); setFont(fontSize() - 1); }
@@ -969,7 +908,6 @@ function openSettings() {
   $('fontPanel').classList.remove('open');
   $('sAuto').checked = info.state.autoUpdate !== false;
   $('sMd').checked = info.state.mdPaste !== false;
-  $('sStrip').checked = !!info.state.showStrip;
   refreshImageStats();
   renderUpdate();
   renderKeyRows();
@@ -1091,7 +1029,7 @@ $('sKeysReset').addEventListener('click', () => { keys = { ...DEFAULT_KEYS }; se
 
 /* ---------- input ---------- */
 
-editor.addEventListener('input', () => { schedule(); updateChars(); updateStrip(); if (findOpen) updateFind(false); });
+editor.addEventListener('input', () => { schedule(); updateChars(); if (findOpen) updateFind(false); });
 editor.addEventListener('blur', flush);
 window.addEventListener('blur', flush);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
@@ -1118,7 +1056,7 @@ search.addEventListener('keydown', (e) => {
 });
 
 window.addEventListener('contextmenu', (e) => {
-  if (e.target !== editor && e.target !== search && !(e.target instanceof HTMLInputElement) && !e.target.closest('#reader')) e.preventDefault();
+  if (!inEditor(e.target) && e.target !== search && !(e.target instanceof HTMLInputElement) && !e.target.closest('#reader')) e.preventDefault();
 });
 
 /* ---------- start / quit ---------- */
@@ -1153,7 +1091,6 @@ async function start() {
   $('sUpd').textContent = I18N.sUpd;
   $('sImg').textContent = I18N.sImg;
   $('sMdLbl').textContent = I18N.sMd;
-  $('sStripLbl').textContent = I18N.sStrip;
   $('mode').title = I18N.readOn;
   $('sThemeLbl').textContent = I18N.sTheme;
   document.querySelector('#themeSeg [data-theme=auto]').textContent = I18N.tAuto;

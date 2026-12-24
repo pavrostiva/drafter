@@ -1,0 +1,17 @@
+{
+  "name": "drafter-editor",
+  "private": true,
+  "scripts": {
+    "build": "esbuild editor.js --bundle --minify --format=iife --global-name=DrafterEditor --target=chrome110 --legal-comments=none --outfile=../../ui/vendor/cm.js"
+  },
+  "dependencies": {
+    "@codemirror/commands": "^6",
+    "@codemirror/lang-markdown": "^6",
+    "@codemirror/language": "^6",
+    "@codemirror/state": "^6",
+    "@codemirror/view": "^6"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25"
+  }
+}
