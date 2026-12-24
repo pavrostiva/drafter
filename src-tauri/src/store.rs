@@ -1,7 +1,7 @@
 //! Flat folder of plain `.txt` notes. Nothing is cached in memory:
 //! every call touches the disk and returns only what it needs.
 
-use chrono::{Local, NaiveDateTime, TimeZone};
+use chrono::{Datelike, Local, NaiveDate, NaiveDateTime, TimeZone};
 use serde::Serialize;
 use std::fs::{self, File};
 use std::io::Read;
@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
 const PREVIEW_BYTES: usize = 600;
-const NAME_FORMAT: &str = "%Y-%m-%d %H-%M-%S";
+const NAME_FORMAT: &str = "%Y-%m-%d_%H-%M-%S";
 
 #[derive(Serialize, Debug, Clone, PartialEq)]
 pub struct NoteInfo {
@@ -52,12 +52,63 @@ fn ms(t: std::time::SystemTime) -> i64 {
         .unwrap_or(0)
 }
 
-/// Parses names like `2026-12-24 16-08-51.txt` or `2026-12-24 16-08-51-2.txt`.
-fn created_from_name(name: &str) -> Option<i64> {
-    let stem = name.strip_suffix(".txt")?;
-    let head: String = stem.chars().take(19).collect();
-    let naive = NaiveDateTime::parse_from_str(&head, NAME_FORMAT).ok()?;
+fn local_ms(naive: NaiveDateTime) -> Option<i64> {
     Local.from_local_datetime(&naive).earliest().map(|d| d.timestamp_millis())
+}
+
+/// Creation time encoded in a file name, in ms since epoch. Understands
+/// `2026-12-24_16-08-51.txt` (also with a space instead of `_`, and a `-2` suffix)
+/// and the older `1224-1608-51.txt` style (MMDD-HHMMSS, the year is taken from `mtime_ms`).
+fn created_from_name(name: &str, mtime_ms: i64) -> Option<i64> {
+    let stem = name.strip_suffix(".txt").or_else(|| name.strip_suffix(".TXT"))?;
+    let head: String = stem.chars().take(19).collect();
+    let normalized: String = head
+        .chars()
+        .enumerate()
+        .map(|(i, c)| if i == 10 && c == ' ' { '_' } else { c })
+        .collect();
+    if let Ok(naive) = NaiveDateTime::parse_from_str(&normalized, NAME_FORMAT) {
+        return local_ms(naive);
+    }
+    let parts: Vec<&str> = stem.split('-').collect();
+    let digits = |p: &str, n: usize| p.len() == n && p.bytes().all(|b| b.is_ascii_digit());
+    if parts.len() >= 3 && digits(parts[0], 4) && digits(parts[1], 4) && digits(parts[2], 2) {
+        let n = |s: &str| s.parse::<u32>().ok();
+        let (mo, d) = (n(&parts[0][..2])?, n(&parts[0][2..])?);
+        let (h, mi, sec) = (n(&parts[1][..2])?, n(&parts[1][2..])?, n(parts[2])?);
+        let mtime = Local.timestamp_millis_opt(mtime_ms).single()?;
+        let build = |year: i32| NaiveDate::from_ymd_opt(year, mo, d)?.and_hms_opt(h, mi, sec);
+        let mut ms = local_ms(build(mtime.year())?)?;
+        if ms > mtime_ms + 86_400_000 {
+            ms = local_ms(build(mtime.year() - 1)?)?;
+        }
+        return Some(ms);
+    }
+    None
+}
+
+/// Moves a file to the Recycle Bin.
+#[cfg(windows)]
+fn recycle(file: &Path) -> Result<(), String> {
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::UI::Shell::{SHFileOperationW, FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_NOERRORUI, FOF_SILENT, FO_DELETE, SHFILEOPSTRUCTW};
+    // The path list must end with two NUL characters.
+    let mut from: Vec<u16> = file.as_os_str().encode_wide().collect();
+    from.extend([0, 0]);
+    let mut op: SHFILEOPSTRUCTW = unsafe { std::mem::zeroed() };
+    op.wFunc = FO_DELETE as _;
+    op.pFrom = from.as_ptr();
+    op.fFlags = (FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT) as _;
+    let code = unsafe { SHFileOperationW(&mut op) };
+    if code != 0 || op.fAnyOperationsAborted != 0 {
+        return Err(format!("could not move the note to the Recycle Bin (code {code})"));
+    }
+    Ok(())
+}
+
+#[cfg(not(windows))]
+fn recycle(file: &Path) -> Result<(), String> {
+    trash::delete(file).map_err(|e| e.to_string())
 }
 
 impl Store {
@@ -135,7 +186,7 @@ impl Store {
     pub fn trash(&self, name: &str) -> Result<(), String> {
         let file = self.path(name)?;
         if file.exists() {
-            trash::delete(&file).map_err(|e| e.to_string())?;
+            recycle(&file)?;
         }
         Ok(())
     }
@@ -143,11 +194,11 @@ impl Store {
     /// Creation time in ms: parsed from the name, else the file's birth time.
     pub fn created(&self, name: &str) -> Result<i64, String> {
         let file = self.path(name)?;
-        if let Some(c) = created_from_name(name) {
-            return Ok(c);
-        }
         let meta = fs::metadata(&file).map_err(|e| e.to_string())?;
-        Ok(meta.created().or_else(|_| meta.modified()).map(ms).unwrap_or(0))
+        let mtime = meta.modified().map(ms).unwrap_or(0);
+        Ok(created_from_name(name, mtime)
+            .or_else(|| meta.created().ok().map(ms))
+            .unwrap_or(mtime))
     }
 
     /// Moves every `.txt` note into `to` (rename, falling back to copy + delete).
@@ -181,7 +232,7 @@ impl Store {
                 continue;
             }
             let mtime = meta.modified().map(ms).unwrap_or(0);
-            let created = created_from_name(&name)
+            let created = created_from_name(&name, mtime)
                 .or_else(|| meta.created().ok().map(ms))
                 .unwrap_or(mtime);
             let path = ent.path();
@@ -236,8 +287,8 @@ mod tests {
         s.save(&a, "x").unwrap();
         let b = s.create();
         assert_ne!(a, b);
-        assert!(created_from_name(&a).is_some());
-        assert!(created_from_name(&b).is_some());
+        assert!(created_from_name(&a, 0).is_some());
+        assert!(created_from_name(&b, 0).is_some());
     }
 
     #[test]
@@ -282,11 +333,28 @@ mod tests {
     #[test]
     fn created_comes_from_the_name_and_sorts_the_list() {
         let (d, s) = store();
-        fs::write(d.path().join("2026-01-02 10-00-00.txt"), "newer").unwrap();
+        fs::write(d.path().join("2026-01-02_10-00-00.txt"), "newer").unwrap();
         fs::write(d.path().join("2026-01-01 10-00-00.txt"), "older").unwrap();
         let l = s.list("").unwrap();
         assert_eq!(l[0].preview, "newer");
         assert_eq!(s.created("2026-01-01 10-00-00.txt").unwrap(), l[1].created);
+    }
+
+    #[test]
+    fn legacy_names_get_their_date_from_the_name() {
+        let now = Local::now();
+        let ms_now = now.timestamp_millis();
+        let name = format!("{}-1608-51.txt", now.format("%m%d"));
+        let got = created_from_name(&name, ms_now).unwrap();
+        let want = now.date_naive().and_hms_opt(16, 8, 51).unwrap();
+        assert_eq!(got, local_ms(want).unwrap());
+        // A date that would lie in the future relative to the file's mtime belongs to the previous year.
+        let past = now.timestamp_millis() - 400 * 86_400_000;
+        let old = Local.timestamp_millis_opt(past).single().unwrap();
+        let name2 = format!("{}-0101-00.txt", old.format("%m%d"));
+        let got2 = created_from_name(&name2, past).unwrap();
+        assert!(got2 <= past + 86_400_000);
+        assert!(created_from_name("notes.txt", 0).is_none());
     }
 
     #[test]

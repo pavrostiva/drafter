@@ -15,7 +15,7 @@ const I18N = {
     sSize: 'Размер текста', sFont: 'Шрифт', sFontPh: 'Системный', sFontFind: 'Найти шрифт', sUpd: 'Обновления', check: 'Проверить', checking: 'Проверяю…', upToDate: 'Установлена последняя версия', newVer: 'Доступна версия', install: 'Обновить', downloading: 'Скачиваю…', updFail: 'Не удалось проверить', sAuto: 'Проверять при запуске', sKeys: 'Горячие клавиши', sReset: 'Сбросить',
     pressKeys: 'Нажмите клавиши…', used: 'Уже занято', needMod: 'Нужен Ctrl или Alt', chars: 'симв.',
     a_newNote: 'Новая заметка', a_toggleList: 'Список заметок', a_find: 'Поиск в заметке',
-    a_findAll: 'Поиск по всем заметкам', a_nextNote: 'Следующая заметка', a_prevNote: 'Предыдущая заметка', a_pin: 'Поверх всех окон', pin: 'Поверх всех окон', unpin: 'Открепить',
+    a_findAll: 'Поиск по всем заметкам', a_nextNote: 'Следующая заметка', a_prevNote: 'Предыдущая заметка', sTheme: 'Тема', tAuto: 'Авто', tLight: 'Светлая', tDark: 'Тёмная', select: 'Выбрать заметки', selAll: 'Выбрать все', delete: 'Удалить', cancel: 'Отмена', confirmText: 'Они будут перемещены в корзину Windows.', errDel: 'Не удалось удалить', a_pin: 'Поверх всех окон', pin: 'Поверх всех окон', unpin: 'Открепить',
     pickFolder: 'Папка для заметок',
   },
   en: {
@@ -28,7 +28,7 @@ const I18N = {
     sSize: 'Text size', sFont: 'Font', sFontPh: 'System default', sFontFind: 'Find a font', sUpd: 'Updates', check: 'Check now', checking: 'Checking…', upToDate: 'You have the latest version', newVer: 'Version available:', install: 'Update', downloading: 'Downloading…', updFail: 'Could not check', sAuto: 'Check on startup', sKeys: 'Shortcuts', sReset: 'Reset',
     pressKeys: 'Press keys…', used: 'Already used', needMod: 'Needs Ctrl or Alt', chars: 'chars',
     a_newNote: 'New note', a_toggleList: 'Notes list', a_find: 'Find in note',
-    a_findAll: 'Search all notes', a_nextNote: 'Next note', a_prevNote: 'Previous note', a_pin: 'Keep on top', pin: 'Keep on top', unpin: 'Unpin',
+    a_findAll: 'Search all notes', a_nextNote: 'Next note', a_prevNote: 'Previous note', sTheme: 'Theme', tAuto: 'Auto', tLight: 'Light', tDark: 'Dark', select: 'Select notes', selAll: 'Select all', delete: 'Delete', cancel: 'Cancel', confirmText: 'They will be moved to the Recycle Bin.', errDel: 'Could not delete', a_pin: 'Keep on top', pin: 'Keep on top', unpin: 'Unpin',
     pickFolder: 'Notes folder',
   },
 }[LANG];
@@ -46,6 +46,14 @@ const DEFAULT_KEYS = {
 const ACTIONS = Object.keys(DEFAULT_KEYS);
 const FIXED_KEYS = ['Ctrl+KeyS', 'Ctrl+Comma', 'Ctrl+Equal', 'Ctrl+Minus', 'Ctrl+Digit0', 'Ctrl+NumpadAdd', 'Ctrl+NumpadSubtract'];
 
+const selectedText = (n) => (LANG === 'ru' ? `Выбрано: ${n}` : `${n} selected`);
+function deleteTitle(n) {
+  if (LANG !== 'ru') return n === 1 ? 'Delete this note?' : `Delete ${n} notes?`;
+  const m10 = n % 10, m100 = n % 100;
+  const word = m10 === 1 && m100 !== 11 ? 'заметку' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'заметки' : 'заметок';
+  return n === 1 ? 'Удалить заметку?' : `Удалить ${n} ${word}?`;
+}
+
 const $ = (id) => document.getElementById(id);
 const editor = $('editor'), listEl = $('list'), search = $('search');
 const body = document.body;
@@ -58,6 +66,10 @@ let info = { state: {} };
 let items = [];
 let animateNext = false;
 let keys = { ...DEFAULT_KEYS };
+let selecting = false;
+const selected = new Set();
+let lastPicked = null;
+let confirmOpen = false;
 
 const setState = (patch) => { Object.assign(info.state, patch); return invoke('set_state', { patch }); };
 const sideOpen = () => body.classList.contains('side');
@@ -146,6 +158,7 @@ async function refreshList() {
     listEl.append(n);
     return;
   }
+  for (const n of [...selected]) if (!items.some((it) => it.name === n)) selected.delete(n);
   listEl.classList.toggle('anim', animateNext);
   animateNext = false;
   let group = null, idx = 0;
@@ -161,7 +174,7 @@ async function refreshList() {
       frag.append(h);
     }
     const b = document.createElement('button');
-    b.className = 'item' + (it.name === cur ? ' cur' : '');
+    b.className = 'item' + (it.name === cur ? ' cur' : '') + (selected.has(it.name) ? ' sel' : '');
     b.dataset.name = it.name;
     b.style.setProperty('--i', Math.min(idx++, 12));
     const t = document.createElement('span');
@@ -170,13 +183,10 @@ async function refreshList() {
     const m = document.createElement('span');
     m.className = 'm';
     m.textContent = metaOf(it.created);
-    const x = document.createElement('span');
-    x.className = 'x';
-    x.title = I18N.del;
-    x.innerHTML = '<svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>';
-    x.addEventListener('click', (e) => { e.stopPropagation(); remove(it.name); });
-    b.append(t, m, x);
-    b.addEventListener('click', () => openNote(it.name));
+    const chk = document.createElement('span');
+    chk.className = 'chk';
+    b.append(chk, t, m);
+    b.addEventListener('click', (e) => onItemClick(e, it.name));
     frag.append(b);
   }
   listEl.append(frag);
@@ -194,7 +204,7 @@ function swapAnim() {
 
 // The header shows when the note was created, never when it was last edited.
 async function showTitle(name) {
-  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2})-(\d{2})-(\d{2})/.exec(name);
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ _](\d{2})-(\d{2})-(\d{2})/.exec(name);
   let ts = m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : null;
   if (ts == null) ts = await invoke('note_created', { name }).catch(() => Date.now());
   if (name === cur) $('title').textContent = fmtFull.format(new Date(ts));
@@ -224,19 +234,102 @@ async function newNote() {
   await openNote(await invoke('create_note'));
 }
 
-async function remove(name) {
-  if (name === cur) {
-    clearTimeout(timer);
-    dirty = false;
-    await queue;
+async function deleteNames(names) {
+  try {
+    if (names.includes(cur)) {
+      clearTimeout(timer);
+      dirty = false;
+      await queue;
+    }
+    for (const n of names) await invoke('trash_note', { name: n });
+  } catch (e) {
+    toast(`${I18N.errDel}: ${e}`);
   }
-  await invoke('trash_note', { name });
-  if (name === cur) {
+  exitSelect();
+  if (cur && names.includes(cur) && !(await invoke('note_exists', { name: cur }))) {
     cur = null;
-    const rest = (await invoke('list_notes', { query: '' })).filter((n) => n.name !== name);
+    const rest = await invoke('list_notes', { query: '' });
     await openNote(rest.length ? rest[0].name : await invoke('create_note'));
   }
   refreshList();
+}
+
+/* ---------- selection ---------- */
+
+function paintSelection() {
+  for (const el of listEl.querySelectorAll('.item')) el.classList.toggle('sel', selected.has(el.dataset.name));
+  $('selCount').textContent = selectedText(selected.size);
+  $('selDel').disabled = selected.size === 0;
+}
+
+function enterSelect() {
+  selecting = true;
+  $('side').classList.add('selecting');
+  $('selBtn').classList.add('on');
+  paintSelection();
+}
+
+function exitSelect() {
+  selecting = false;
+  selected.clear();
+  lastPicked = null;
+  $('side').classList.remove('selecting');
+  $('selBtn').classList.remove('on');
+  paintSelection();
+}
+
+function onItemClick(e, name) {
+  if (!selecting && !(e.ctrlKey || e.metaKey || e.shiftKey)) { openNote(name); return; }
+  if (!selecting) enterSelect();
+  if (e.shiftKey && lastPicked) {
+    const a = items.findIndex((it) => it.name === lastPicked), b = items.findIndex((it) => it.name === name);
+    if (a >= 0 && b >= 0) for (let i = Math.min(a, b); i <= Math.max(a, b); i++) selected.add(items[i].name);
+  } else if (selected.has(name)) selected.delete(name);
+  else selected.add(name);
+  lastPicked = name;
+  paintSelection();
+}
+
+async function deleteSelected() {
+  const names = [...selected];
+  if (!names.length) return;
+  if (await confirmBox(deleteTitle(names.length), I18N.confirmText, I18N.delete)) await deleteNames(names);
+}
+
+function confirmBox(title, text, ok) {
+  return new Promise((resolve) => {
+    $('cTitle').textContent = title;
+    $('cText').textContent = text;
+    $('cYes').textContent = ok;
+    $('cNo').textContent = I18N.cancel;
+    const box = $('confirm');
+    const done = (v) => {
+      confirmOpen = false;
+      box.classList.remove('open');
+      box.setAttribute('aria-hidden', 'true');
+      $('cYes').onclick = $('cNo').onclick = null;
+      box.onmousedown = null;
+      resolve(v);
+    };
+    $('cYes').onclick = () => done(true);
+    $('cNo').onclick = () => done(false);
+    box.onmousedown = (e) => { if (e.target === box) done(false); };
+    confirmDone = done;
+    confirmOpen = true;
+    box.classList.add('open');
+    box.setAttribute('aria-hidden', 'false');
+    $('cNo').focus();
+  });
+}
+let confirmDone = null;
+
+let toastTimer = null;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 4000);
 }
 
 async function cycle(dir) {
@@ -244,6 +337,15 @@ async function cycle(dir) {
   if (all.length < 2) return;
   const i = all.findIndex((n) => n.name === cur);
   await openNote(all[(i + dir + all.length) % all.length].name);
+}
+
+/* ---------- theme ---------- */
+
+function applyTheme(t, notify = true) {
+  const root = document.documentElement;
+  if (t === 'light' || t === 'dark') root.dataset.theme = t; else root.removeAttribute('data-theme');
+  for (const b of document.querySelectorAll('#themeSeg button')) b.classList.toggle('on', b.dataset.theme === (t || 'auto'));
+  if (notify) { setState({ theme: t }); invoke('set_theme', { theme: t }); }
 }
 
 /* ---------- pin on top ---------- */
@@ -422,6 +524,11 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Process' || e.isComposing) return;
   const combo = comboOf(e);
 
+  if (confirmOpen) {
+    if (e.key === 'Escape') { e.preventDefault(); confirmDone(false); }
+    else if (e.key === 'Enter' && e.target.id !== 'cNo') { e.preventDefault(); confirmDone(true); }
+    return;
+  }
   if (settingsOpen) {
     if (e.key === 'Escape') { e.preventDefault(); closeSettings(); }
     return;
@@ -438,6 +545,8 @@ window.addEventListener('keydown', (e) => {
   else if (combo === 'Ctrl+Minus' || combo === 'Ctrl+NumpadSubtract') { e.preventDefault(); setFont(fontSize() - 1); }
   else if (combo === 'Ctrl+Digit0') { e.preventDefault(); setFont(16); }
   else if (e.key === 'Escape' && findOpen) closeFind();
+  else if (e.key === 'Escape' && selecting) exitSelect();
+  else if (e.key === 'Delete' && selecting && e.target !== search) { e.preventDefault(); deleteSelected(); }
   else if (e.key === 'Escape' && sideOpen() && e.target !== search) setSidebar(false);
   // Browser shortcuts that make no sense in a notepad.
   else if (['F3', 'F5', 'F7', 'F12'].includes(e.code)) e.preventDefault();
@@ -646,6 +755,11 @@ editor.addEventListener('wheel', (e) => {
 
 $('toggle').addEventListener('click', () => setSidebar(!sideOpen()));
 $('new').addEventListener('click', newNote);
+$('selBtn').addEventListener('click', () => (selecting ? exitSelect() : enterSelect()));
+$('selCancel').addEventListener('click', exitSelect);
+$('selAll').addEventListener('click', () => { items.forEach((it) => selected.add(it.name)); paintSelection(); });
+$('selDel').addEventListener('click', deleteSelected);
+for (const b of document.querySelectorAll('#themeSeg button')) b.addEventListener('click', () => applyTheme(b.dataset.theme));
 $('pin').addEventListener('click', () => setPinned(!info.state.pinned));
 
 let searchTimer = null;
@@ -689,6 +803,14 @@ async function start() {
   $('sFontLbl').textContent = I18N.sFont;
   $('fontFilter').placeholder = I18N.sFontFind;
   $('sUpd').textContent = I18N.sUpd;
+  $('sThemeLbl').textContent = I18N.sTheme;
+  document.querySelector('#themeSeg [data-theme=auto]').textContent = I18N.tAuto;
+  document.querySelector('#themeSeg [data-theme=light]').textContent = I18N.tLight;
+  document.querySelector('#themeSeg [data-theme=dark]').textContent = I18N.tDark;
+  $('selBtn').title = I18N.select;
+  $('selAll').title = I18N.selAll;
+  $('selDel').title = I18N.delete;
+  $('selCancel').title = I18N.cancel;
   $('sAutoLbl').textContent = I18N.sAuto;
   $('sKeys').textContent = I18N.sKeys;
   $('sKeysReset').textContent = I18N.sReset;
@@ -696,6 +818,7 @@ async function start() {
   info = await invoke('init');
   keys = { ...DEFAULT_KEYS, ...(info.state.keys || {}) };
   applyFont();
+  applyTheme(info.state.theme || 'auto', false);
   updateChars();
   if (info.state.pinned) setPinned(true); else $('pin').title = I18N.pin;
   if (info.state.sidebar) { body.classList.add('side'); refreshList(); }

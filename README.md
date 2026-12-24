@@ -8,9 +8,11 @@
 
 ---
 
-Open it, type, close it. There is no Save button and no tabs. Every note is a plain text file in `Documents\Drafter`, named after the moment you created it, for example `2026-12-24 16-08-51.txt`. Only the note you are looking at is kept in memory.
+Open it, type, close it. There is no Save button and no tabs. Every note is a plain text file in `Documents\Drafter`, named after the moment you created it, for example `2026-12-24_16-08-51.txt`. Only the note you are looking at is kept in memory.
 
-The list of notes sits in a sidebar that you can hide. It shows the first lines of each note, grouped by date, with search. The window follows the Windows light or dark theme and can be resized down to a small strip.
+You can drop older `.txt` files into that folder and they show up in the list. A name like `1224-1608-51.txt` is read as month, day and time, with the year taken from the file's modified date. Any other name uses the file's creation date.
+
+The list of notes sits in a sidebar that you can hide. It shows the first lines of each note, grouped by date, with search. The check mark next to the search field switches to selection mode: pick several notes (Shift selects a range), then delete them after a confirmation. Deleted notes go to the Recycle Bin. The window follows the Windows light or dark theme and can be resized down to a small strip.
 
 ## Install
 
@@ -34,4 +36,4 @@ The first seven can be changed in settings. They are bound to physical keys, so 
 
 ## Settings
 
-Notes folder, text size and font, an optional character count in the header (shown as 842, 1.2K, 61K), shortcuts and updates.
+Notes folder, theme (auto, light or dark), text size and font, an optional character count in the header (shown as 842, 1.2K, 61K), shortcuts and updates.

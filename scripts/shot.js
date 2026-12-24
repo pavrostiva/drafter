@@ -6,7 +6,7 @@ const os = require('os');
 const mock = () => {
   const now = Date.now(), H = 3600e3;
   const notes = {
-    '2026-12-24 16-08-51.txt': ['комментарии\n\nграфики хитмап в презентациях там неправильно ты отмечаешь цветом шрифта текста, не надо черным текст делать если темно синяя ячейка (слайды 9 18 25 26 27)', now - 0.2 * H],
+    '2026-12-24_16-08-51.txt': ['комментарии\n\nграфики хитмап в презентациях там неправильно ты отмечаешь цветом шрифта текста, не надо черным текст делать если темно синяя ячейка (слайды 9 18 25 26 27)', now - 0.2 * H],
     '2026-12-24 14-14-57.txt': ['const rows = data.filter(r => r.ok);\nconsole.log(rows.length);', now - 2 * H],
     '2026-12-24 12-00-00.txt': [Array.from({ length: 70 }, (_, i) => `строка ${i + 1} lorem ipsum`).join('\n') + '\n' + 'x'.repeat(61000), now - 5 * H],
     '2026-12-23 18-45-38.txt': ['купить молоко, хлеб, кофе', now - 20 * H],
@@ -20,7 +20,7 @@ const mock = () => {
       calls.push([cmd, a]);
       switch (cmd) {
         case 'set_pinned': return null;
-        case 'init': return { state: { sidebar: true, lastNote: '2026-12-24 16-08-51.txt' }, version: '1.0.1', dir: 'C:\\Users\\me\\Documents\\Drafter' };
+        case 'init': return { state: { sidebar: true, lastNote: '2026-12-24_16-08-51.txt' }, version: '1.0.1', dir: 'C:\\Users\\me\\Documents\\Drafter' };
         case 'set_state': case 'ready': case 'drop_if_empty': case 'open_folder': return null;
         case 'list_fonts': return ['Arial', 'Cambria', 'Consolas', 'Georgia', 'Segoe UI', 'Times New Roman', 'Verdana'];
         case 'check_update': return { current: '1.0.1', latest: '1.0.2', available: true, url: 'https://github.com/pavrostiva/drafter/releases/download/v1.0.2/Drafter-Setup-1.0.2.exe' };

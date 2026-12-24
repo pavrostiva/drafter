@@ -6,7 +6,7 @@ use std::sync::{Mutex, RwLock};
 use std::time::Duration;
 use std::sync::OnceLock;
 use store::{NoteInfo, Store};
-use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, State, Theme, WindowEvent};
 
 struct App {
     store: RwLock<Store>,
@@ -216,6 +216,22 @@ async fn install_update(app: AppHandle, url: String) -> Result<(), String> {
     Ok(())
 }
 
+/// Applies the chosen color theme to the window frame ("light", "dark", anything else follows Windows).
+#[tauri::command]
+fn set_theme(window: tauri::WebviewWindow, theme: String) {
+    let _ = window.set_theme(theme_from(&theme));
+    #[cfg(windows)]
+    paint_frame(&window.as_ref().window());
+}
+
+fn theme_from(name: &str) -> Option<Theme> {
+    match name {
+        "dark" => Some(Theme::Dark),
+        "light" => Some(Theme::Light),
+        _ => None,
+    }
+}
+
 /// Keeps the window above all others (the pin button).
 #[tauri::command]
 fn set_pinned(window: tauri::WebviewWindow, pinned: bool) {
@@ -311,6 +327,12 @@ pub fn run() {
             let store = Store::new(notes_dir(handle, saved_dir))?;
             app.manage(App { store: RwLock::new(store), state_path, state: Mutex::new(state) });
             if let Some(w) = app.get_webview_window("main") {
+                let saved_theme = {
+                    let st = app.state::<App>();
+                    let guard = st.state.lock().unwrap();
+                    guard.get("theme").and_then(Value::as_str).map(String::from)
+                };
+                let _ = w.set_theme(saved_theme.as_deref().and_then(theme_from));
                 #[cfg(windows)]
                 {
                     paint_frame(&w.as_ref().window());
@@ -337,7 +359,7 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
-            init, set_state, set_pinned, list_fonts, check_update, install_update, set_notes_dir, note_created, list_notes, read_note, create_note, save_note, note_exists,
+            init, set_state, set_theme, set_pinned, list_fonts, check_update, install_update, set_notes_dir, note_created, list_notes, read_note, create_note, save_note, note_exists,
             drop_if_empty, trash_note, open_folder, ready, quit
         ])
         .run(tauri::generate_context!())
