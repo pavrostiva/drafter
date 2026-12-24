@@ -341,7 +341,7 @@ fn paint_frame(window: &tauri::Window) {
     let Ok(hwnd) = window.hwnd() else { return };
     let dark = matches!(window.theme(), Ok(tauri::Theme::Dark));
     let (bg, fg): (u32, u32) = if dark {
-        (0x1e | 0x21 << 8 | 0x1f << 16, 0xe4 | 0xe8 << 8 | 0xe5 << 16)
+        (0x1f | 0x1f << 8 | 0x1f << 16, 0xe6 | 0xe6 << 8 | 0xe6 << 16)
     } else {
         (0xf7 | 0xf8 << 8 | 0xf6 << 16, 0x1f | 0x24 << 8 | 0x21 << 16)
     };

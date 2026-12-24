@@ -77,7 +77,7 @@
             <button id="sChange" class="btn"></button>
             <button id="sOpen" class="btn ghost"></button>
           </div>
-          <label class="check"><input type="checkbox" id="sMove" checked><span id="sMoveLbl"></span></label>
+          <label class="line move"><span id="sMoveLbl"></span><input type="checkbox" id="sMove" class="switch" checked></label>
           <div class="hint" id="sErr"></div>
         </section>
         <section>
@@ -138,6 +138,7 @@
       </div>
     </div>
   </div>
+  <div id="switch" aria-hidden="true"></div>
   <div id="ctx" role="menu"></div>
   <div id="toast" role="status"></div>
   <script src="vendor/cm.js"></script>

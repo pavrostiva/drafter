@@ -354,6 +354,98 @@ async function cycle(dir) {
   await openNote(all[(i + dir + all.length) % all.length].name);
 }
 
+/* ---------- note switcher (hold Ctrl, press Tab) ---------- */
+
+const fmtLong = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'long' });
+const fmtLongYear = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'long', year: 'numeric' });
+const fmtClock = new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', hour12: false });
+const fmtClockSec = new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+let sw = null; // { list, idx, labels, loading, released }
+
+// "25 December · 01:53"; seconds are added only when two notes share the same minute.
+function switchLabels(list) {
+  const minute = (t) => Math.floor(t / 60000);
+  const count = new Map();
+  for (const n of list) count.set(minute(n.created), (count.get(minute(n.created)) || 0) + 1);
+  const year = new Date().getFullYear();
+  return list.map((n) => {
+    const d = new Date(n.created);
+    const day = (d.getFullYear() === year ? fmtLong : fmtLongYear).format(d);
+    const time = (count.get(minute(n.created)) > 1 ? fmtClockSec : fmtClock).format(d);
+    return `${day} · ${time}`;
+  });
+}
+
+function paintSwitcher() {
+  const box = $('switch');
+  const { list, idx, labels } = sw;
+  const SHOW = 7;
+  let from = Math.max(0, Math.min(idx - Math.floor(SHOW / 2), list.length - SHOW));
+  const to = Math.min(list.length, from + SHOW);
+  box.textContent = '';
+  const note = (text) => { const m = document.createElement('div'); m.className = 'more'; m.textContent = text; box.append(m); };
+  if (from > 0) note('···');
+  for (let i = from; i < to; i++) {
+    const row = document.createElement('div');
+    row.className = 'row' + (i === idx ? ' sel' : '') + (list[i].name === cur ? ' now' : '');
+    const dot = document.createElement('span'); dot.className = 'dot';
+    const when = document.createElement('div'); when.className = 'when'; when.textContent = labels[i];
+    const what = document.createElement('div'); what.className = 'what'; what.textContent = list[i].preview || I18N.empty;
+    row.append(dot, when, what);
+    box.append(row);
+  }
+  if (to < list.length) note('···');
+  box.classList.add('open');
+  box.setAttribute('aria-hidden', 'false');
+}
+
+async function switchStep(dir) {
+  const needsHold = /^(Ctrl|Alt)\+/.test(keys.nextNote) || /^(Ctrl|Alt)\+/.test(keys.prevNote);
+  if (!needsHold) return cycle(dir);
+  if (sw) {
+    if (!sw.loading) { sw.idx = (sw.idx + dir + sw.list.length) % sw.list.length; paintSwitcher(); }
+    return;
+  }
+  sw = { loading: true, released: false, list: [], idx: 0, labels: [] };
+  const mine = sw;
+  const list = await invoke('list_notes', { query: '' });
+  if (sw !== mine) return;
+  if (list.length < 2) { sw = null; return; }
+  sw.list = list;
+  sw.labels = switchLabels(list);
+  const at = Math.max(0, list.findIndex((n) => n.name === cur));
+  sw.idx = (at + dir + list.length) % list.length;
+  sw.loading = false;
+  if (sw.released) { commitSwitch(); return; }
+  paintSwitcher();
+}
+
+function closeSwitcher() {
+  sw = null;
+  $('switch').classList.remove('open');
+  $('switch').setAttribute('aria-hidden', 'true');
+}
+
+function commitSwitch() {
+  if (!sw) return;
+  if (sw.loading) { sw.released = true; return; }
+  const target = sw.list[sw.idx];
+  closeSwitcher();
+  if (target && target.name !== cur) openNote(target.name);
+}
+
+window.addEventListener('keyup', (e) => { if (sw && (e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta')) commitSwitch(); }, true);
+window.addEventListener('blur', () => { if (sw) closeSwitcher(); });
+window.addEventListener('keydown', (e) => {
+  if (!sw) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSwitcher(); }
+  else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !sw.loading) {
+    e.preventDefault(); e.stopPropagation();
+    sw.idx = (sw.idx + (e.key === 'ArrowDown' ? 1 : -1) + sw.list.length) % sw.list.length;
+    paintSwitcher();
+  }
+}, true);
+
 /* ---------- theme ---------- */
 
 function applyTheme(t, notify = true) {
@@ -850,8 +942,8 @@ const ACTION_FN = {
   toggleList: () => setSidebar(!sideOpen()),
   find: () => openFind(),
   findAll: () => setSidebar(true, true),
-  nextNote: () => cycle(1),
-  prevNote: () => cycle(-1),
+  nextNote: () => switchStep(1),
+  prevNote: () => switchStep(-1),
   pin: () => setPinned(!info.state.pinned),
   read: () => setReading(!body.classList.contains('reading')),
 };
