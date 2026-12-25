@@ -4,11 +4,18 @@
 
 <p align="center">A small Markdown notepad for Windows that saves as you type.</p>
 
-<p align="center"><a href="../../releases/latest">Download</a></p>
+<p align="center"><a href="../../releases/latest"><b>Download</b></a></p>
 
----
+<p align="center">
+  <img src="docs/screenshot-light.png" width="49%" alt="Light theme">
+  <img src="docs/screenshot-dark.png" width="49%" alt="Dark theme">
+</p>
 
-Open it, type, close it. There is no Save button and no tabs. Notes are plain Markdown files in `Documents\Drafter`, one folder per month:
+Open it, type, close it. There is no Save button and no tabs, and only the note on screen is kept in memory, so it starts fast and stays light. The window follows the Windows theme and can shrink to a narrow strip.
+
+## Notes
+
+Notes are plain Markdown files in `Documents\Drafter`, one folder per month. The file name is the creation time, and that time is also what the list shows and sorts by.
 
 ```
 Drafter/
@@ -18,49 +25,46 @@ Drafter/
       image-20261224-160910.png
 ```
 
-Only the note you are looking at is kept in memory.
+The sidebar lists the first lines of each note, grouped by date. It can be searched and hidden. Select several notes with the check mark next to the search field, or right-click one. Deleted notes go to the Recycle Bin.
 
 ## Writing
 
-You write in the same place you read. Headings, bold text, lists, quotes, code blocks, checkboxes and images appear formatted as you type. The Markdown marks (`#`, `**`, backticks) show up only on the line where the caret is, so you can still edit them. The file on disk is ordinary Markdown.
+You write and read in the same place. Headings, bold text, lists, quotes, code blocks, checkboxes and images are formatted as you type. The Markdown marks appear only on the line where the caret is, so they stay editable. Lists continue on Enter, Tab nests an item, and `- [ ]` makes a checkbox you can click. Ctrl+click opens a link.
 
-Lists continue when you press Enter, Tab nests an item, and `- [ ]` makes a checkbox you can click. Ctrl+click opens a link.
-
-`Ctrl+E` switches to a read-only view of the whole note, for when you want to scroll through a long answer.
-
-Pasting a page or an answer copied from a website converts it to Markdown, so headings, lists, code and tables survive. `Ctrl+Shift+V` pastes plain text instead.
+Text copied from a web page or a chat answer is converted to Markdown on paste. `Ctrl+Shift+V` pastes it as plain text. `Ctrl+E` switches to a read-only view of the whole note.
 
 ## Images
 
-Paste an image or drop a file into a note. The original file is stored unchanged in the `assets` folder next to the note and linked from the text. Right-click an image to copy it to the clipboard or show it in Explorer. Ctrl+C copies the image on the caret line or the one you clicked in the reading view.
+Paste an image or drop a file into a note. It is stored unchanged in the `assets` folder next to the note. Click an image to select it, then press Ctrl+C to copy it, or right-click for Copy and Show in folder.
 
-Images stay on disk when you delete the note that used them. Settings shows how many images there are, how much space they take and how many are no longer used, and can send the unused ones to the Recycle Bin.
+Images stay on disk when a note is deleted. Settings shows how much space they take and how many are unused, and can move the unused ones to the Recycle Bin.
 
-## Notes list
+## Switching notes
 
-The sidebar shows the first lines of each note, grouped by date, with search. The check mark next to the search field switches to selection mode: pick several notes (Shift selects a range), then delete them after a confirmation. Right-click a note for the same actions on one note. Deleted notes go to the Recycle Bin.
-
-## Install
-
-Download `Drafter-Setup-x.y.z.exe` from the [latest release](../../releases/latest) and run it. If you prefer not to install, `Drafter-x.y.z-portable.exe` runs on its own. New versions can be installed from the settings window.
+Hold Ctrl and press Tab to step through the notes. A list shows the date, time and first line of each one, and the selected note opens when Ctrl is released. Seconds appear in the label only when two notes were created in the same minute.
 
 ## Shortcuts
 
 | Keys | Action |
 | --- | --- |
 | Ctrl + T | New note |
-| Ctrl + E | Reading mode |
+| Ctrl + Tab, Ctrl + Shift + Tab | Switch notes |
 | Ctrl + O | Show or hide the list |
+| Ctrl + E | Reading mode |
 | Ctrl + F | Find in the note |
 | Ctrl + Shift + F | Search all notes |
 | Ctrl + P | Keep the window on top of others |
-| Ctrl + Tab | Next note |
-| Ctrl + Shift + Tab | Previous note |
 | Ctrl + `+` / `-` / `0` | Text size |
 | Ctrl + `,` | Settings |
 
-The first eight can be changed in settings. They are bound to physical keys, so they work with any keyboard layout.
+The first seven can be changed in settings. They are bound to physical keys, so they work on any keyboard layout.
 
 ## Settings
 
-Notes folder, theme (auto, light or dark), text size and font, an optional character count in the header (shown as 842, 1.2K, 61K), Markdown conversion on paste, image cleanup, shortcuts and updates.
+- **General:** notes folder, theme (auto, light, dark), updates.
+- **Editor:** which header items to show (list button, date, reading mode, pin, new note, character count), text size and font, paste as Markdown, image cleanup.
+- **Shortcuts:** remap any of the keys above.
+
+## Install
+
+Download `Drafter-Setup-x.y.z.exe` from the [latest release](../../releases/latest) and run it. `Drafter-x.y.z-portable.exe` runs without installing. New versions can be installed from the settings window.

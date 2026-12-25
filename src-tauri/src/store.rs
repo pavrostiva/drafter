@@ -8,6 +8,7 @@ use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
 use std::io::Read;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use std::time::UNIX_EPOCH;
 
 const PREVIEW_BYTES: usize = 800;
@@ -38,8 +39,12 @@ pub struct ImageStats {
     pub unused: Vec<PathBuf>,
 }
 
+/// Previews already read, keyed by path; valid while the file's modified time and size are unchanged.
+type PreviewCache = Mutex<HashMap<PathBuf, (i64, u64, String)>>;
+
 pub struct Store {
     dir: PathBuf,
+    previews: PreviewCache,
 }
 
 fn strip_bom(s: &str) -> &str {
@@ -183,7 +188,7 @@ fn sanitize_stem(raw: &str) -> String {
 impl Store {
     pub fn new(dir: PathBuf) -> std::io::Result<Self> {
         fs::create_dir_all(&dir)?;
-        Ok(Self { dir })
+        Ok(Self { dir, previews: Mutex::new(HashMap::new()) })
     }
 
     pub fn dir(&self) -> &Path {
@@ -321,18 +326,29 @@ impl Store {
     pub fn list(&self, query: &str) -> Result<Vec<NoteInfo>, String> {
         let q = query.trim().to_lowercase();
         let mut out = Vec::new();
+        let mut live = HashSet::new();
         for (name, path, meta) in self.collect_notes() {
+            if q.is_empty() { live.insert(path.clone()); }
             let mtime = meta.modified().map(ms).unwrap_or(0);
             let created = created_from_name(&name, mtime)
                 .or_else(|| meta.created().ok().map(ms))
                 .unwrap_or(mtime);
 
             let preview = if q.is_empty() {
-                let mut buf = Vec::with_capacity(PREVIEW_BYTES);
-                if let Ok(f) = File::open(&path) {
-                    let _ = f.take(PREVIEW_BYTES as u64).read_to_end(&mut buf);
+                let len = meta.len();
+                let cached = self.previews.lock().unwrap().get(&path).filter(|c| c.0 == mtime && c.1 == len).map(|c| c.2.clone());
+                match cached {
+                    Some(p) => p,
+                    None => {
+                        let mut buf = Vec::with_capacity(PREVIEW_BYTES);
+                        if let Ok(f) = File::open(&path) {
+                            let _ = f.take(PREVIEW_BYTES as u64).read_to_end(&mut buf);
+                        }
+                        let p = first_line(strip_bom(&String::from_utf8_lossy(&buf)));
+                        self.previews.lock().unwrap().insert(path.clone(), (mtime, len, p.clone()));
+                        p
+                    }
                 }
-                first_line(strip_bom(&String::from_utf8_lossy(&buf)))
             } else {
                 let Ok(bytes) = fs::read(&path) else { continue };
                 let text = String::from_utf8_lossy(&bytes);
@@ -344,6 +360,9 @@ impl Store {
                 }
             };
             out.push(NoteInfo { name, preview, mtime, created });
+        }
+        if q.is_empty() {
+            self.previews.lock().unwrap().retain(|k, _| live.contains(k));
         }
         out.sort_by(|a, b| b.created.cmp(&a.created).then(b.mtime.cmp(&a.mtime)));
         Ok(out)
@@ -513,6 +532,22 @@ mod tests {
         assert!(target.path().join(a.split('/').next().unwrap()).join(&img).exists());
         assert_eq!(fs::read_to_string(target.path().join("keep.txt")).unwrap(), "x");
         assert!(!s.exists(&a).unwrap());
+    }
+
+    #[test]
+    fn previews_follow_edits_through_the_cache() {
+        let dir = std::env::temp_dir().join(format!("drafter-cache-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let store = Store::new(dir.clone()).unwrap();
+        fs::write(dir.join("2026-12-24_10-00-00.md"), "first text").unwrap();
+        assert_eq!(store.list("").unwrap()[0].preview, "first text");
+        assert_eq!(store.list("").unwrap()[0].preview, "first text");
+        fs::write(dir.join("2026-12-24_10-00-00.md"), "changed and longer").unwrap();
+        assert_eq!(store.list("").unwrap()[0].preview, "changed and longer");
+        fs::remove_file(dir.join("2026-12-24_10-00-00.md")).unwrap();
+        assert!(store.list("").unwrap().is_empty());
+        assert!(store.previews.lock().unwrap().is_empty());
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]

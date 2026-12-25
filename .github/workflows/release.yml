@@ -10,7 +10,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'scripts/**', '.gitignore']
+    paths-ignore: ['**.md', 'scripts/**', 'docs/**', '.gitignore']
   workflow_dispatch:
 
 concurrency:
