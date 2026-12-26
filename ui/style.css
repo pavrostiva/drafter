@@ -103,7 +103,7 @@ body.side #side { width: var(--sw); opacity: 1; visibility: visible; transition:
 #editor .cm-scroller { position: absolute !important; inset: 0; height: auto; overflow-y: scroll; font: var(--size)/1.45 var(--font); }
 #editor .cm-content { min-width: 0; padding: 12px 22px 30px; caret-color: var(--accent); min-height: 100%; }
 /* Wrapped text stays tight; a real line break adds a little extra space. */
-#editor .cm-line { padding: 0 0 .5em; }
+#editor .cm-line { padding: 0 0 .75em; }
 #editor .cm-li { padding-bottom: .3em; }
 #editor .cm-cursor, #editor .cm-dropCursor { border-left: 1.5px solid var(--accent); margin-left: -.75px; }
 #editor .cm-selectionBackground, #editor ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent) !important; }

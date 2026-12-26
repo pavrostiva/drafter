@@ -1,6 +1,6 @@
 // Live-preview Markdown editor. The document stays plain Markdown; marks are
 // only hidden visually on lines the caret is not on.
-import { EditorState, Prec, Transaction, StateEffect, StateField } from '@codemirror/state';
+import { EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType, drawSelection, keymap } from '@codemirror/view';
 import { history, historyKeymap, indentLess, indentMore, insertTab, standardKeymap } from '@codemirror/commands';
 import { indentUnit, syntaxTree } from '@codemirror/language';
@@ -282,9 +282,6 @@ const tab = (view) => {
 
 export function create(parent, opts = {}) {
   const listeners = {};
-  // Small ring buffer of editing events for the diagnostics overlay.
-  const diag = [];
-  const note = (text) => { diag.push(text); if (diag.length > 22) diag.shift(); if (opts.onDiag) opts.onDiag(diag); };
   const fire = (type, e) => { for (const f of listeners[type] || []) f(e); return e.defaultPrevented; };
 
   const extensions = [
@@ -322,20 +319,12 @@ export function create(parent, opts = {}) {
     findField,
     EditorView.updateListener.of((u) => {
       if (u.docChanged) fire('input', new Event('input'));
-      if (u.docChanged || u.selectionSet) {
-        const d = u.state.doc, h = u.state.selection.main.head;
-        const ev = u.transactions.map((t) => t.annotation(Transaction.userEvent) || '-').join('+');
-        note(`tx ${ev} len=${d.length} head=${h} [${JSON.stringify(d.sliceString(Math.max(0, h - 8), h))}|${JSON.stringify(d.sliceString(h, h + 4))}]`);
-      }
     }),
     Prec.highest(EditorView.domEventHandlers({
       paste: (e) => fire('paste', e),
       drop: (e) => fire('drop', e),
       dragover: (e) => fire('dragover', e),
-      keydown: (e) => { note(`keydown key=${JSON.stringify(e.key)} code=${e.code} comp=${e.isComposing}`); fire('keydown', e); return false; },
-      beforeinput: (e) => { note(`beforeinput ${e.inputType} data=${JSON.stringify(e.data)}`); return false; },
-      compositionstart: () => { note('compositionstart'); return false; },
-      compositionend: (e) => { note(`compositionend data=${JSON.stringify(e.data)}`); return false; },
+      keydown: (e) => { fire('keydown', e); return false; },
       blur: (e) => { fire('blur', e); return false; },
       mousedown: (e, view) => {
         if (e.button !== 0 || !(e.ctrlKey || e.metaKey)) return false;

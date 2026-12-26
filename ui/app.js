@@ -69,23 +69,10 @@ const editor = DrafterEditor.create(editorEl, {
     el.classList.add('picked');
   },
   autoBullet: () => info.state.autoBullet !== false,
-  onDiag: (lines) => { if (diagEl) diagEl.textContent = lines.join('\n'); },
   openUrl: (url) => invoke('open_url', { url }).catch(() => {}),
 });
 const body = document.body;
 
-// F12 shows the last editing events (keys, input types, caret position); click the box to copy them.
-let diagEl = null;
-function toggleDiag() {
-  if (diagEl) { diagEl.remove(); diagEl = null; return; }
-  diagEl = document.createElement('pre');
-  diagEl.style.cssText = 'position:fixed;left:4px;right:4px;bottom:4px;max-height:60vh;overflow:auto;margin:0;padding:6px 8px;z-index:99;background:#000d;color:#9f9;font:10px/1.35 monospace;white-space:pre-wrap;border-radius:8px';
-  diagEl.title = 'click to copy';
-  diagEl.addEventListener('mousedown', (e) => e.preventDefault());
-  diagEl.addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(diagEl.textContent).catch(() => {}));
-  document.body.appendChild(diagEl);
-  diagEl.textContent = 'type or press Backspace to log events';
-}
 
 let cur = null;
 let dirty = false;
@@ -1010,8 +997,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === 'Delete' && selecting && e.target !== search) { e.preventDefault(); deleteSelected(); }
   else if (e.key === 'Escape' && sideOpen() && e.target !== search) setSidebar(false);
   // Browser shortcuts that make no sense in a notepad.
-  else if (e.code === 'F12') { e.preventDefault(); toggleDiag(); }
-  else if (['F3', 'F5', 'F7'].includes(e.code)) e.preventDefault();
+  else if (['F3', 'F5', 'F7', 'F12'].includes(e.code)) e.preventDefault();
   else if ((e.ctrlKey || e.metaKey) && ['KeyR', 'KeyP', 'KeyU', 'KeyG', 'KeyJ', 'KeyL', 'KeyH', 'KeyD'].includes(e.code)) e.preventDefault();
   else if ((e.ctrlKey || e.metaKey) && e.shiftKey && ['KeyI', 'KeyR', 'KeyC', 'KeyJ'].includes(e.code)) e.preventDefault();
 }, true);
