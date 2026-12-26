@@ -1,7 +1,7 @@
 // Live-preview Markdown editor. The document stays plain Markdown; marks are
 // only hidden visually on lines the caret is not on.
 import { EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
-import { Decoration, EditorView, ViewPlugin, WidgetType, drawSelection, keymap } from '@codemirror/view';
+import { Decoration, EditorView, ViewPlugin, WidgetType, keymap } from '@codemirror/view';
 import { history, historyKeymap, indentLess, indentMore, insertTab, standardKeymap } from '@codemirror/commands';
 import { indentUnit, syntaxTree } from '@codemirror/language';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
@@ -289,8 +289,6 @@ export function create(parent, opts = {}) {
 
   const extensions = [
     history(),
-    // Draw the caret and selection ourselves so the caret sits right even after a trailing space.
-    drawSelection(),
     markdown({ base: markdownLanguage, extensions: [{ remove: ['SetextHeading'] }] }),
     keymap.of([{ key: 'Tab', run: tab }, { key: 'Shift-Tab', run: indentLess }, ...standardKeymap, ...historyKeymap]),
     indentUnit.of('    '),
