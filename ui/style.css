@@ -116,7 +116,6 @@ body.side #side { width: var(--sw); opacity: 1; visibility: visible; transition:
 .cm-icode { font: .9em "Cascadia Mono", Consolas, monospace; background: var(--hover); padding: .1em .35em; border-radius: 6px; }
 .cm-link { color: var(--accent); }
 .cm-quote { box-shadow: inset 3px 0 0 var(--accent); padding-left: 16px !important; color: var(--muted); }
-#editor .cm-line:has(> br:only-child) { line-height: 1.1; padding-bottom: 0; }
 .cm-bullet { display: inline-block; text-indent: 0; color: var(--accent); font-weight: 700; }
 .cm-li .cm-fmt { color: var(--accent); }
 .cm-hr { display: block; height: 2px; margin: .85em 0; border-radius: 2px; background: var(--hover); }
