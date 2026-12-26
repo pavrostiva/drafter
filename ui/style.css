@@ -104,7 +104,7 @@ body.side #side { width: var(--sw); opacity: 1; visibility: visible; transition:
 #editor .cm-content { min-width: 0; padding: 12px 22px 30px; caret-color: var(--accent); min-height: 100%; }
 /* Wrapped text stays tight; a real line break adds a little extra space. */
 #editor .cm-line { padding: 0 0 .5em; }
-#editor .cm-li { padding-bottom: .2em; }
+#editor .cm-li { padding-bottom: .3em; }
 #editor .cm-selectionBackground, #editor ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent) !important; }
 @media (max-width: 420px) { #editor .cm-content { padding-left: 12px; padding-right: 8px; } }
 
@@ -117,10 +117,10 @@ body.side #side { width: var(--sw); opacity: 1; visibility: visible; transition:
 .cm-link { color: var(--accent); }
 .cm-quote { box-shadow: inset 3px 0 0 var(--accent); padding-left: 16px !important; color: var(--muted); }
 #editor .cm-line:has(> br:only-child) { line-height: 1.1; padding-bottom: 0; }
-.cm-bullet { display: inline-block; width: 1ch; text-indent: 0; color: var(--accent); font-weight: 700; }
+.cm-bullet { display: inline-block; text-indent: 0; color: var(--accent); font-weight: 700; }
 .cm-li .cm-fmt { color: var(--accent); }
 .cm-hr { display: block; height: 2px; margin: .85em 0; border-radius: 2px; background: var(--hover); }
-.cm-task { margin: 0 .4em 0 0; accent-color: var(--accent); vertical-align: -1px; cursor: pointer; }
+.cm-task { width: .85em; height: .85em; margin: 0 .4em 0 0; accent-color: var(--accent); vertical-align: -1px; cursor: pointer; }
 .cm-done { color: var(--muted); text-decoration: line-through; }
 .cm-cb { background: var(--hover); font: .9em "Cascadia Mono", Consolas, monospace; padding: 0 16px !important; }
 .cm-cb-top { padding-top: 10px !important; border-radius: 14px 14px 0 0; }

@@ -8,12 +8,16 @@ import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 
 const hide = Decoration.replace({});
 
-class BulletWidget extends WidgetType {
-  eq() { return true; }
+// Replaces the indent and marker of a list item ("  - ", "1. ") with a fixed-width label.
+class ListWidget extends WidgetType {
+  constructor(label, indent, width) { super(); this.label = label; this.indent = indent; this.width = width; }
+  eq(o) { return o.label === this.label && o.indent === this.indent && o.width === this.width; }
   toDOM() {
     const s = document.createElement('span');
     s.className = 'cm-bullet';
-    s.textContent = '•';
+    s.textContent = this.label;
+    s.style.marginLeft = this.indent + 'em';
+    s.style.width = this.width + 'em';
     return s;
   }
 }
@@ -176,15 +180,21 @@ function build(view, opts) {
           const l = doc.lineAt(node.from);
           const list = node.node.parent && node.node.parent.parent;
           const bullet = list && list.name === 'BulletList';
-          const w = node.to - l.from + 1;
-          line(l.from, 'cm-li', `padding-left:${w}ch;text-indent:-${w}ch`);
-          if (bullet && !lineTouches(node.from, node.to)) widget(node.from, node.to, new BulletWidget());
-          else mark(node.from, node.to, 'cm-fmt');
+          const task = /^\s\[[ xX]\]/.test(doc.sliceString(node.to, node.to + 4));
+          const indent = (node.from - l.from) * 0.5;
+          const width = task ? 0 : bullet ? 1.5 : 1.9;
+          const hang = indent + (task ? 1.06 : width);
+          line(l.from, 'cm-li', `padding-left:${hang}em;text-indent:-${hang}em`);
+          if (!lineTouches(node.from, node.to)) {
+            const end = node.to + spaceAfter(node.to, l.to);
+            const label = task ? '' : bullet ? '•' : doc.sliceString(node.from, node.to);
+            widget(l.from, end, new ListWidget(label, indent, width));
+          } else mark(node.from, node.to, 'cm-fmt');
         } else if (name === 'TaskMarker') {
           const l = doc.lineAt(node.from);
           const checked = /x/i.test(doc.sliceString(node.from, node.to));
           if (checked) mark(Math.min(node.to + 1, l.to), l.to, 'cm-done');
-          if (!lineTouches(node.from, node.to)) widget(node.from, node.to, new CheckWidget(checked));
+          if (!lineTouches(node.from, node.to)) widget(node.from, node.to + spaceAfter(node.to, l.to), new CheckWidget(checked));
           else mark(node.from, node.to, 'cm-fmt');
         } else if (name === 'HorizontalRule') {
           const l = doc.lineAt(node.from);
