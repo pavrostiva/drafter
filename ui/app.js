@@ -709,6 +709,8 @@ async function htmlToMarkdown(html) {
     turndown = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced', bulletListMarker: '-', emDelimiter: '*', hr: '---' });
     turndown.use(turndownPluginGfm.gfm);
     turndown.remove(['style', 'script', 'button', 'svg', 'nav']);
+    // Pictures that point at local or temporary files cannot be shown later.
+    turndown.addRule('localImage', { filter: (n) => n.nodeName === 'IMG' && !/^(https?:|data:)/i.test(n.getAttribute('src') || ''), replacement: () => '' });
     turndown.addRule('codeInPre', {
       filter: (n) => n.nodeName === 'PRE' && n.querySelector('code'),
       replacement: (_c, n) => {
@@ -729,12 +731,14 @@ editor.addEventListener('paste', async (e) => {
   const cd = e.clipboardData;
   if (!cd) return;
   const images = [...cd.files].filter((f) => IMG_TYPE.test(f.type));
-  if (images.length) { e.preventDefault(); addImages(images); return; }
+  // Office apps put a picture of the selection next to the text; text wins when there is any.
+  if (images.length && !cd.getData('text/plain').trim()) { e.preventDefault(); addImages(images); return; }
   const wasPlain = plainPaste;
   plainPaste = false;
   if (wasPlain || info.state.mdPaste === false) return;
   const html = cd.getData('text/html');
-  if (!html || !RICH_HTML.test(html)) return;
+  // Office HTML is full of layout noise; its plain text is cleaner.
+  if (!html || !RICH_HTML.test(html) || /urn:schemas-microsoft-com:office|ProgId/i.test(html)) return;
   e.preventDefault();
   const plain = cd.getData('text/plain');
   try {

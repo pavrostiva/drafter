@@ -245,7 +245,7 @@ body.reading #editor { display: none; }
 .fopt { display: block; width: 100%; padding: 7px 12px; border-radius: 10px; text-align: left; font-size: 15px; content-visibility: auto; contain-intrinsic-size: auto 34px; transition: background var(--fast); }
 .fopt:hover { background: var(--hover); }
 .fopt.on { background: var(--active); }
-#gear { position: relative; }
+#gear { position: relative; margin-left: auto; }
 #gear.dot::after { content: ""; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 
 /* ---------- misc ---------- */
