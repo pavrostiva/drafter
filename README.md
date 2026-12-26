@@ -57,12 +57,12 @@ Hold Ctrl and press Tab to step through the notes. A list shows the date, time a
 | Ctrl + `+` / `-` / `0` | Text size |
 | Ctrl + `,` | Settings |
 
-The first seven can be changed in settings. They are bound to physical keys, so they work on any keyboard layout.
+Every shortcut except text size can be changed in settings. If you hide the settings button, press Ctrl + `,` to open them again. Shortcuts are bound to physical keys, so they work on any keyboard layout.
 
 ## Settings
 
 - **General:** notes folder, theme (auto, light, dark), updates.
-- **Editor:** which header items to show (list button, date, reading mode, pin, new note, character count), text size and font, paste as Markdown, image cleanup.
+- **Editor:** which header items to show (settings button, list button, date, reading mode, pin, new note, character count), text size and font, paste as Markdown, image cleanup.
 - **Shortcuts:** remap any of the keys above.
 
 ## Install

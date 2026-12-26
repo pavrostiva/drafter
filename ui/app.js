@@ -15,7 +15,7 @@ const I18N = {
     sSize: 'Размер текста', sFont: 'Шрифт', sFontPh: 'Системный', sFontFind: 'Найти шрифт', sUpd: 'Обновления', check: 'Проверить', checking: 'Проверяю…', upToDate: 'Установлена последняя версия', newVer: 'Доступна версия', install: 'Обновить', downloading: 'Скачиваю…', updFail: 'Не удалось проверить', sAuto: 'Предлагать обновление при запуске', updAsk: 'Обновление займёт несколько секунд. Заметки сохранятся, приложение перезапустится само.', later: 'Позже', sBullet: 'Ставить пробел после маркера списка', sKeys: 'Горячие клавиши', sReset: 'Сбросить',
     pressKeys: 'Нажмите клавиши…', used: 'Уже занято', needMod: 'Нужен Ctrl или Alt', chars: 'симв.',
     a_newNote: 'Новая заметка', a_toggleList: 'Список заметок', a_find: 'Поиск в заметке',
-    a_findAll: 'Поиск по всем заметкам', a_nextNote: 'Следующая заметка', a_prevNote: 'Предыдущая заметка', sTheme: 'Тема', sHeader: 'Шапка', sShTitle: 'Дата заметки', sShToggle: 'Кнопка списка заметок', sShMode: 'Кнопка режима чтения', sShPin: 'Кнопка «поверх окон»', sShNew: 'Кнопка новой заметки', tGeneral: 'Общие', tEditor: 'Редактор', tKeys: 'Клавиши', sText: 'Текст', a_read: 'Режим чтения', readOn: 'Режим чтения', readOff: 'Вернуться к редактированию', sMd: 'Вставлять страницы из веба как Markdown', sImg: 'Картинки', imgNone: 'Картинок нет', imgClean: 'Удалить неиспользуемые', imgClean0: 'Нечего удалять', copyImg: 'Копировать картинку', showFolder: 'Показать в папке', ctxSelect: 'Выбрать', ctxDelete: 'Удалить…', copyCode: 'Копировать', copied: 'Готово', errImg: 'Не удалось сохранить картинку', copiedImg: 'Картинка скопирована', errCopy: 'Не удалось скопировать картинку', cleanTitle: 'Удалить неиспользуемые картинки?', cleaned: 'Удалено картинок:', tAuto: 'Авто', tLight: 'Светлая', tDark: 'Тёмная', select: 'Выбрать заметки', selAll: 'Выбрать все', delete: 'Удалить', cancel: 'Отмена', confirmText: 'Они будут перемещены в корзину Windows.', errDel: 'Не удалось удалить', a_pin: 'Поверх всех окон', pin: 'Поверх всех окон', unpin: 'Открепить',
+    a_findAll: 'Поиск по всем заметкам', a_nextNote: 'Следующая заметка', a_prevNote: 'Предыдущая заметка', sTheme: 'Тема', sHeader: 'Шапка', sShTitle: 'Дата заметки', sShToggle: 'Кнопка списка заметок', sShMode: 'Кнопка режима чтения', sShPin: 'Кнопка «поверх окон»', sShNew: 'Кнопка новой заметки', tGeneral: 'Общие', tEditor: 'Редактор', tKeys: 'Клавиши', sText: 'Текст', a_read: 'Режим чтения', a_settings: 'Настройки', sShGear: 'Кнопка настроек', readOn: 'Режим чтения', readOff: 'Вернуться к редактированию', sMd: 'Вставлять страницы из веба как Markdown', sImg: 'Картинки', imgNone: 'Картинок нет', imgClean: 'Удалить неиспользуемые', imgClean0: 'Нечего удалять', copyImg: 'Копировать картинку', showFolder: 'Показать в папке', ctxSelect: 'Выбрать', ctxDelete: 'Удалить…', copyCode: 'Копировать', copied: 'Готово', errImg: 'Не удалось сохранить картинку', copiedImg: 'Картинка скопирована', errCopy: 'Не удалось скопировать картинку', cleanTitle: 'Удалить неиспользуемые картинки?', cleaned: 'Удалено картинок:', tAuto: 'Авто', tLight: 'Светлая', tDark: 'Тёмная', select: 'Выбрать заметки', selAll: 'Выбрать все', delete: 'Удалить', cancel: 'Отмена', confirmText: 'Они будут перемещены в корзину Windows.', errDel: 'Не удалось удалить', a_pin: 'Поверх всех окон', pin: 'Поверх всех окон', unpin: 'Открепить',
     pickFolder: 'Папка для заметок',
   },
   en: {
@@ -28,7 +28,7 @@ const I18N = {
     sSize: 'Text size', sFont: 'Font', sFontPh: 'System default', sFontFind: 'Find a font', sUpd: 'Updates', check: 'Check now', checking: 'Checking…', upToDate: 'You have the latest version', newVer: 'Version available:', install: 'Update', downloading: 'Downloading…', updFail: 'Could not check', sAuto: 'Offer updates at startup', updAsk: 'The update takes a few seconds. Your notes are saved and the app restarts by itself.', later: 'Later', sBullet: 'Add a space after a list marker', sKeys: 'Shortcuts', sReset: 'Reset',
     pressKeys: 'Press keys…', used: 'Already used', needMod: 'Needs Ctrl or Alt', chars: 'chars',
     a_newNote: 'New note', a_toggleList: 'Notes list', a_find: 'Find in note',
-    a_findAll: 'Search all notes', a_nextNote: 'Next note', a_prevNote: 'Previous note', sTheme: 'Theme', sHeader: 'Header', sShTitle: 'Note date', sShToggle: 'Notes list button', sShMode: 'Reading mode button', sShPin: 'Keep on top button', sShNew: 'New note button', tGeneral: 'General', tEditor: 'Editor', tKeys: 'Shortcuts', sText: 'Text', a_read: 'Reading mode', readOn: 'Reading mode', readOff: 'Back to editing', sMd: 'Paste web pages as Markdown', sImg: 'Images', imgNone: 'No images', imgClean: 'Remove unused', imgClean0: 'Nothing to remove', copyImg: 'Copy image', showFolder: 'Show in folder', ctxSelect: 'Select', ctxDelete: 'Delete…', copyCode: 'Copy', copied: 'Done', errImg: 'Could not save the image', copiedImg: 'Image copied', errCopy: 'Could not copy the image', cleanTitle: 'Remove unused images?', cleaned: 'Images removed:', tAuto: 'Auto', tLight: 'Light', tDark: 'Dark', select: 'Select notes', selAll: 'Select all', delete: 'Delete', cancel: 'Cancel', confirmText: 'They will be moved to the Recycle Bin.', errDel: 'Could not delete', a_pin: 'Keep on top', pin: 'Keep on top', unpin: 'Unpin',
+    a_findAll: 'Search all notes', a_nextNote: 'Next note', a_prevNote: 'Previous note', sTheme: 'Theme', sHeader: 'Header', sShTitle: 'Note date', sShToggle: 'Notes list button', sShMode: 'Reading mode button', sShPin: 'Keep on top button', sShNew: 'New note button', tGeneral: 'General', tEditor: 'Editor', tKeys: 'Shortcuts', sText: 'Text', a_read: 'Reading mode', a_settings: 'Settings', sShGear: 'Settings button', readOn: 'Reading mode', readOff: 'Back to editing', sMd: 'Paste web pages as Markdown', sImg: 'Images', imgNone: 'No images', imgClean: 'Remove unused', imgClean0: 'Nothing to remove', copyImg: 'Copy image', showFolder: 'Show in folder', ctxSelect: 'Select', ctxDelete: 'Delete…', copyCode: 'Copy', copied: 'Done', errImg: 'Could not save the image', copiedImg: 'Image copied', errCopy: 'Could not copy the image', cleanTitle: 'Remove unused images?', cleaned: 'Images removed:', tAuto: 'Auto', tLight: 'Light', tDark: 'Dark', select: 'Select notes', selAll: 'Select all', delete: 'Delete', cancel: 'Cancel', confirmText: 'They will be moved to the Recycle Bin.', errDel: 'Could not delete', a_pin: 'Keep on top', pin: 'Keep on top', unpin: 'Unpin',
     pickFolder: 'Notes folder',
   },
 }[LANG];
@@ -43,9 +43,10 @@ const DEFAULT_KEYS = {
   prevNote: 'Ctrl+Shift+Tab',
   pin: 'Ctrl+KeyP',
   read: 'Ctrl+KeyE',
+  settings: 'Ctrl+Comma',
 };
 const ACTIONS = Object.keys(DEFAULT_KEYS);
-const FIXED_KEYS = ['Ctrl+KeyS', 'Ctrl+Comma', 'Ctrl+Equal', 'Ctrl+Minus', 'Ctrl+Digit0', 'Ctrl+NumpadAdd', 'Ctrl+NumpadSubtract'];
+const FIXED_KEYS = ['Ctrl+KeyS', 'Ctrl+Equal', 'Ctrl+Minus', 'Ctrl+Digit0', 'Ctrl+NumpadAdd', 'Ctrl+NumpadSubtract'];
 
 const selectedText = (n) => (LANG === 'ru' ? `Выбрано: ${n}` : `${n} selected`);
 function deleteTitle(n) {
@@ -758,7 +759,7 @@ editor.addEventListener('drop', (e) => {
   addImages(images);
 });
 
-const HEADER_ITEMS = { toggle: 'sShToggle', title: 'sShTitle', mode: 'sShMode', pin: 'sShPin', new: 'sShNew' };
+const HEADER_ITEMS = { gear: 'sShGear', toggle: 'sShToggle', title: 'sShTitle', mode: 'sShMode', pin: 'sShPin', new: 'sShNew' };
 
 function applyHeader() {
   const hide = info.state.hide || {};
@@ -769,6 +770,7 @@ for (const [k, id] of Object.entries(HEADER_ITEMS)) {
   $(id).addEventListener('change', (e) => {
     setState({ hide: { ...(info.state.hide || {}), [k]: !e.target.checked } });
     applyHeader();
+    if (k === 'gear' && !e.target.checked) toast(`${I18N.a_settings}: ${pretty(keys.settings)}`);
   });
 }
 
@@ -953,6 +955,7 @@ const ACTION_FN = {
   prevNote: () => switchStep(-1),
   pin: () => setPinned(!info.state.pinned),
   read: () => setReading(!body.classList.contains('reading')),
+  settings: () => openSettings(),
 };
 
 window.addEventListener('keydown', (e) => {
@@ -973,7 +976,6 @@ window.addEventListener('keydown', (e) => {
   if (action) { e.preventDefault(); ACTION_FN[action](); return; }
 
   if (combo === 'Ctrl+KeyS') { e.preventDefault(); flush(); }
-  else if (combo === 'Ctrl+Comma') { e.preventDefault(); openSettings(); }
   else if (combo === 'Ctrl+Equal' || combo === 'Ctrl+NumpadAdd' || combo === 'Ctrl+Shift+Equal') { e.preventDefault(); setFont(fontSize() + 1); }
   else if (combo === 'Ctrl+Minus' || combo === 'Ctrl+NumpadSubtract') { e.preventDefault(); setFont(fontSize() - 1); }
   else if (combo === 'Ctrl+Digit0') { e.preventDefault(); setFont(16); }
