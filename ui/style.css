@@ -105,6 +105,7 @@ body.side #side { width: var(--sw); opacity: 1; visibility: visible; transition:
 /* Wrapped text stays tight; a real line break adds a little extra space. */
 #editor .cm-line { padding: 0 0 .5em; }
 #editor .cm-li { padding-bottom: .3em; }
+#editor .cm-cursor, #editor .cm-dropCursor { border-left: 1.5px solid var(--accent); margin-left: -.75px; }
 #editor .cm-selectionBackground, #editor ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent) !important; }
 @media (max-width: 420px) { #editor .cm-content { padding-left: 12px; padding-right: 8px; } }
 
