@@ -192,8 +192,10 @@ function build(view, opts) {
           const width = task ? 0 : bullet ? 1.5 : 1.9;
           const hang = indent + (task ? 1.06 : width);
           line(l.from, 'cm-li', `padding-left:${hang}em;text-indent:-${hang}em`);
-          if (!lineTouches(node.from, node.to)) {
-            const end = node.to + spaceAfter(node.to, l.to);
+          const end = node.to + spaceAfter(node.to, l.to);
+          // The label stays on the caret line too (no layout jump); raw text shows only for a caret inside the marker.
+          const inside = sel.some((r) => r.from > node.from && r.from < end);
+          if (task ? !lineTouches(node.from, node.to) : !inside) {
             const label = task ? '' : bullet ? '•' : doc.sliceString(node.from, node.to);
             widget(l.from, end, new ListWidget(label, indent, width));
           } else mark(node.from, node.to, 'cm-fmt');
