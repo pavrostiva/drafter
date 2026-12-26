@@ -73,6 +73,31 @@ const editor = DrafterEditor.create(editorEl, {
 });
 const body = document.body;
 
+// F12: caret diagnostics. Click the box to copy its text.
+let diagEl = null, diagTimer = 0;
+function diagText() {
+  const v = editor.view, r = (el) => { const b = el.getBoundingClientRect(); return `${Math.round(b.left)},${Math.round(b.top)} ${Math.round(b.width)}x${Math.round(b.height)}`; };
+  const sel = getSelection();
+  const nat = sel.rangeCount ? sel.getRangeAt(0).getClientRects()[0] : null;
+  const lines = [
+    `ranges=${v.state.selection.ranges.map((x) => x.anchor + '-' + x.head).join(' ')} len=${v.state.doc.length} focus=${v.hasFocus}`,
+    `drawn cursors=${[...document.querySelectorAll('.cm-cursor')].map(r).join(' | ') || 'none'}`,
+    `cursor layers=${document.querySelectorAll('.cm-cursorLayer').length} editors=${document.querySelectorAll('.cm-editor').length}`,
+    `native=${nat ? Math.round(nat.left) + ',' + Math.round(nat.top) : 'none'} caret-color=${getComputedStyle(v.contentDOM).caretColor}`,
+    `content=${r(v.contentDOM)} scroller=${r(v.scrollDOM)} dpr=${devicePixelRatio} zoom=${getComputedStyle(document.body).zoom}`,
+  ];
+  return lines.join('\n');
+}
+function toggleDiag() {
+  if (diagEl) { clearInterval(diagTimer); diagEl.remove(); diagEl = null; return; }
+  diagEl = document.createElement('pre');
+  diagEl.style.cssText = 'position:fixed;left:4px;right:4px;bottom:4px;margin:0;padding:6px 8px;z-index:99;background:#000d;color:#9f9;font:10px/1.35 monospace;white-space:pre-wrap;border-radius:8px';
+  diagEl.addEventListener('mousedown', (e) => e.preventDefault());
+  diagEl.addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(diagEl.textContent).catch(() => {}));
+  document.body.appendChild(diagEl);
+  diagTimer = setInterval(() => { diagEl.textContent = diagText(); }, 250);
+}
+
 
 let cur = null;
 let dirty = false;
@@ -997,7 +1022,8 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === 'Delete' && selecting && e.target !== search) { e.preventDefault(); deleteSelected(); }
   else if (e.key === 'Escape' && sideOpen() && e.target !== search) setSidebar(false);
   // Browser shortcuts that make no sense in a notepad.
-  else if (['F3', 'F5', 'F7', 'F12'].includes(e.code)) e.preventDefault();
+  else if (e.code === 'F12') { e.preventDefault(); toggleDiag(); }
+  else if (['F3', 'F5', 'F7'].includes(e.code)) e.preventDefault();
   else if ((e.ctrlKey || e.metaKey) && ['KeyR', 'KeyP', 'KeyU', 'KeyG', 'KeyJ', 'KeyL', 'KeyH', 'KeyD'].includes(e.code)) e.preventDefault();
   else if ((e.ctrlKey || e.metaKey) && e.shiftKey && ['KeyI', 'KeyR', 'KeyC', 'KeyJ'].includes(e.code)) e.preventDefault();
 }, true);
