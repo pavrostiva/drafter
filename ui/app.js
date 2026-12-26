@@ -15,7 +15,7 @@ const I18N = {
     sSize: 'Размер текста', sFont: 'Шрифт', sFontPh: 'Системный', sFontFind: 'Найти шрифт', sUpd: 'Обновления', check: 'Проверить', checking: 'Проверяю…', upToDate: 'Установлена последняя версия', newVer: 'Доступна версия', install: 'Обновить', downloading: 'Скачиваю…', updFail: 'Не удалось проверить', sAuto: 'Предлагать обновление при запуске', updAsk: 'Обновление займёт несколько секунд. Заметки сохранятся, приложение перезапустится само.', later: 'Позже', sBullet: 'Ставить пробел после маркера списка', sKeys: 'Горячие клавиши', sReset: 'Сбросить',
     pressKeys: 'Нажмите клавиши…', used: 'Уже занято', needMod: 'Нужен Ctrl или Alt', chars: 'симв.',
     a_newNote: 'Новая заметка', a_toggleList: 'Список заметок', a_find: 'Поиск в заметке',
-    a_findAll: 'Поиск по всем заметкам', a_nextNote: 'Следующая заметка', a_prevNote: 'Предыдущая заметка', sTheme: 'Тема', sHeader: 'Шапка', sShTitle: 'Дата заметки', sShToggle: 'Кнопка списка заметок', sShMode: 'Кнопка режима чтения', sShPin: 'Кнопка «поверх окон»', sShNew: 'Кнопка новой заметки', tGeneral: 'Общие', tEditor: 'Редактор', tKeys: 'Клавиши', sText: 'Текст', a_read: 'Режим чтения', a_settings: 'Настройки', sShGear: 'Кнопка настроек', readOn: 'Режим чтения', readOff: 'Вернуться к редактированию', sMd: 'Вставлять страницы из веба как Markdown', sImg: 'Картинки', imgNone: 'Картинок нет', imgClean: 'Удалить неиспользуемые', imgClean0: 'Нечего удалять', copyImg: 'Копировать картинку', showFolder: 'Показать в папке', ctxSelect: 'Выбрать', ctxDelete: 'Удалить…', copyCode: 'Копировать', copied: 'Готово', errImg: 'Не удалось сохранить картинку', copiedImg: 'Картинка скопирована', errCopy: 'Не удалось скопировать картинку', cleanTitle: 'Удалить неиспользуемые картинки?', cleaned: 'Удалено картинок:', tAuto: 'Авто', tLight: 'Светлая', tDark: 'Тёмная', select: 'Выбрать заметки', selAll: 'Выбрать все', delete: 'Удалить', cancel: 'Отмена', confirmText: 'Они будут перемещены в корзину Windows.', errDel: 'Не удалось удалить', a_pin: 'Поверх всех окон', pin: 'Поверх всех окон', unpin: 'Открепить',
+    a_findAll: 'Поиск по всем заметкам', a_nextNote: 'Следующая заметка', a_prevNote: 'Предыдущая заметка', sTheme: 'Тема', sSort: 'Порядок заметок', sortCreated: 'По созданию', sortModified: 'По изменению', sHeader: 'Шапка', sShTitle: 'Дата заметки', sShToggle: 'Кнопка списка заметок', sShMode: 'Кнопка режима чтения', sShPin: 'Кнопка «поверх окон»', sShNew: 'Кнопка новой заметки', tGeneral: 'Общие', tEditor: 'Редактор', tKeys: 'Клавиши', sText: 'Текст', a_read: 'Режим чтения', a_settings: 'Настройки', sShGear: 'Кнопка настроек', readOn: 'Режим чтения', readOff: 'Вернуться к редактированию', sMd: 'Вставлять страницы из веба как Markdown', sImg: 'Картинки', imgNone: 'Картинок нет', imgClean: 'Удалить неиспользуемые', imgClean0: 'Нечего удалять', copyImg: 'Копировать картинку', showFolder: 'Показать в папке', ctxSelect: 'Выбрать', ctxDelete: 'Удалить…', copyCode: 'Копировать', copied: 'Готово', errImg: 'Не удалось сохранить картинку', copiedImg: 'Картинка скопирована', errCopy: 'Не удалось скопировать картинку', cleanTitle: 'Удалить неиспользуемые картинки?', cleaned: 'Удалено картинок:', tAuto: 'Авто', tLight: 'Светлая', tDark: 'Тёмная', select: 'Выбрать заметки', selAll: 'Выбрать все', delete: 'Удалить', cancel: 'Отмена', confirmText: 'Они будут перемещены в корзину Windows.', errDel: 'Не удалось удалить', a_pin: 'Поверх всех окон', pin: 'Поверх всех окон', unpin: 'Открепить',
     pickFolder: 'Папка для заметок',
   },
   en: {
@@ -28,7 +28,7 @@ const I18N = {
     sSize: 'Text size', sFont: 'Font', sFontPh: 'System default', sFontFind: 'Find a font', sUpd: 'Updates', check: 'Check now', checking: 'Checking…', upToDate: 'You have the latest version', newVer: 'Version available:', install: 'Update', downloading: 'Downloading…', updFail: 'Could not check', sAuto: 'Offer updates at startup', updAsk: 'The update takes a few seconds. Your notes are saved and the app restarts by itself.', later: 'Later', sBullet: 'Add a space after a list marker', sKeys: 'Shortcuts', sReset: 'Reset',
     pressKeys: 'Press keys…', used: 'Already used', needMod: 'Needs Ctrl or Alt', chars: 'chars',
     a_newNote: 'New note', a_toggleList: 'Notes list', a_find: 'Find in note',
-    a_findAll: 'Search all notes', a_nextNote: 'Next note', a_prevNote: 'Previous note', sTheme: 'Theme', sHeader: 'Header', sShTitle: 'Note date', sShToggle: 'Notes list button', sShMode: 'Reading mode button', sShPin: 'Keep on top button', sShNew: 'New note button', tGeneral: 'General', tEditor: 'Editor', tKeys: 'Shortcuts', sText: 'Text', a_read: 'Reading mode', a_settings: 'Settings', sShGear: 'Settings button', readOn: 'Reading mode', readOff: 'Back to editing', sMd: 'Paste web pages as Markdown', sImg: 'Images', imgNone: 'No images', imgClean: 'Remove unused', imgClean0: 'Nothing to remove', copyImg: 'Copy image', showFolder: 'Show in folder', ctxSelect: 'Select', ctxDelete: 'Delete…', copyCode: 'Copy', copied: 'Done', errImg: 'Could not save the image', copiedImg: 'Image copied', errCopy: 'Could not copy the image', cleanTitle: 'Remove unused images?', cleaned: 'Images removed:', tAuto: 'Auto', tLight: 'Light', tDark: 'Dark', select: 'Select notes', selAll: 'Select all', delete: 'Delete', cancel: 'Cancel', confirmText: 'They will be moved to the Recycle Bin.', errDel: 'Could not delete', a_pin: 'Keep on top', pin: 'Keep on top', unpin: 'Unpin',
+    a_findAll: 'Search all notes', a_nextNote: 'Next note', a_prevNote: 'Previous note', sTheme: 'Theme', sSort: 'Note order', sortCreated: 'Created', sortModified: 'Modified', sHeader: 'Header', sShTitle: 'Note date', sShToggle: 'Notes list button', sShMode: 'Reading mode button', sShPin: 'Keep on top button', sShNew: 'New note button', tGeneral: 'General', tEditor: 'Editor', tKeys: 'Shortcuts', sText: 'Text', a_read: 'Reading mode', a_settings: 'Settings', sShGear: 'Settings button', readOn: 'Reading mode', readOff: 'Back to editing', sMd: 'Paste web pages as Markdown', sImg: 'Images', imgNone: 'No images', imgClean: 'Remove unused', imgClean0: 'Nothing to remove', copyImg: 'Copy image', showFolder: 'Show in folder', ctxSelect: 'Select', ctxDelete: 'Delete…', copyCode: 'Copy', copied: 'Done', errImg: 'Could not save the image', copiedImg: 'Image copied', errCopy: 'Could not copy the image', cleanTitle: 'Remove unused images?', cleaned: 'Images removed:', tAuto: 'Auto', tLight: 'Light', tDark: 'Dark', select: 'Select notes', selAll: 'Select all', delete: 'Delete', cancel: 'Cancel', confirmText: 'They will be moved to the Recycle Bin.', errDel: 'Could not delete', a_pin: 'Keep on top', pin: 'Keep on top', unpin: 'Unpin',
     pickFolder: 'Notes folder',
   },
 }[LANG];
@@ -125,6 +125,14 @@ const fmtMonthYear = new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeri
 const fmtFull = new Intl.DateTimeFormat(loc, { dateStyle: 'long', timeStyle: 'short' });
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
+// Notes are ordered and dated by creation time unless the user picks the modified time in settings.
+const byModified = () => info.state.sortBy === 'modified';
+const timeOf = (n) => (byModified() ? n.mtime : n.created);
+async function fetchNotes(query) {
+  const list = await invoke('list_notes', { query });
+  return byModified() ? list.sort((a, b) => b.mtime - a.mtime) : list;
+}
+
 function groupOf(ts) {
   const now = new Date(), d = new Date(ts);
   const diff = Math.round((startOfDay(now) - startOfDay(d)) / DAY);
@@ -163,7 +171,7 @@ function updateChars() {
 
 async function refreshList() {
   const q = search.value;
-  items = await invoke('list_notes', { query: q });
+  items = await fetchNotes(q);
   if (q !== search.value) return;
   listEl.textContent = '';
   if (!items.length) {
@@ -179,7 +187,7 @@ async function refreshList() {
   let group = null, idx = 0;
   const frag = document.createDocumentFragment();
   for (const it of items) {
-    const g = groupOf(it.created);
+    const g = groupOf(timeOf(it));
     if (g !== group) {
       group = g;
       const h = document.createElement('div');
@@ -197,7 +205,7 @@ async function refreshList() {
     t.textContent = it.preview || I18N.empty;
     const m = document.createElement('span');
     m.className = 'm';
-    m.textContent = metaOf(it.created);
+    m.textContent = metaOf(timeOf(it));
     const chk = document.createElement('span');
     chk.className = 'chk';
     b.append(chk, t, m);
@@ -265,7 +273,7 @@ async function deleteNames(names) {
   exitSelect();
   if (cur && names.includes(cur) && !(await invoke('note_exists', { name: cur }))) {
     cur = null;
-    const rest = await invoke('list_notes', { query: '' });
+    const rest = await fetchNotes('');
     await openNote(rest.length ? rest[0].name : await invoke('create_note'));
   }
   refreshList();
@@ -351,7 +359,7 @@ function toast(msg) {
 }
 
 async function cycle(dir) {
-  const all = await invoke('list_notes', { query: '' });
+  const all = await fetchNotes('');
   if (all.length < 2) return;
   const i = all.findIndex((n) => n.name === cur);
   await openNote(all[(i + dir + all.length) % all.length].name);
@@ -369,12 +377,12 @@ let sw = null; // { list, idx, labels, loading, released }
 function switchLabels(list) {
   const minute = (t) => Math.floor(t / 60000);
   const count = new Map();
-  for (const n of list) count.set(minute(n.created), (count.get(minute(n.created)) || 0) + 1);
+  for (const n of list) count.set(minute(timeOf(n)), (count.get(minute(timeOf(n))) || 0) + 1);
   const year = new Date().getFullYear();
   return list.map((n) => {
-    const d = new Date(n.created);
+    const d = new Date(timeOf(n));
     const day = (d.getFullYear() === year ? fmtLong : fmtLongYear).format(d);
-    const time = (count.get(minute(n.created)) > 1 ? fmtClockSec : fmtClock).format(d);
+    const time = (count.get(minute(timeOf(n))) > 1 ? fmtClockSec : fmtClock).format(d);
     return `${day} · ${time}`;
   });
 }
@@ -382,7 +390,9 @@ function switchLabels(list) {
 function paintSwitcher() {
   const box = $('switch');
   const { list, idx, labels } = sw;
-  const SHOW = 7;
+  // Show as many rows as fit the window, always an odd number so the selection stays centered.
+  const fit = Math.floor((innerHeight - 70) / 58);
+  const SHOW = Math.max(1, Math.min(7, fit % 2 ? fit : fit - 1, list.length));
   let from = Math.max(0, Math.min(idx - Math.floor(SHOW / 2), list.length - SHOW));
   const to = Math.min(list.length, from + SHOW);
   box.textContent = '';
@@ -411,7 +421,7 @@ async function switchStep(dir) {
   }
   sw = { loading: true, released: false, list: [], idx: 0, labels: [] };
   const mine = sw;
-  const list = await invoke('list_notes', { query: '' });
+  const list = await fetchNotes('');
   if (sw !== mine) return;
   if (list.length < 2) { sw = null; return; }
   sw.list = list;
@@ -764,6 +774,8 @@ const HEADER_ITEMS = { gear: 'sShGear', toggle: 'sShToggle', title: 'sShTitle', 
 function applyHeader() {
   const hide = info.state.hide || {};
   for (const k of Object.keys(HEADER_ITEMS)) body.classList.toggle('h-' + k, !!hide[k]);
+  // With nothing left in the header the whole bar goes away and the note uses the full height.
+  body.classList.toggle('bare', Object.keys(HEADER_ITEMS).every((k) => hide[k]) && !info.state.showChars);
 }
 
 for (const [k, id] of Object.entries(HEADER_ITEMS)) {
@@ -1053,6 +1065,7 @@ function openSettings() {
   closeFind(false);
   $('sPath').textContent = info.dir;
   $('sErr').textContent = '';
+  paintSort();
   $('sChars').checked = !!info.state.showChars;
   for (const [k, id] of Object.entries(HEADER_ITEMS)) $(id).checked = !(info.state.hide || {})[k];
   $('sSize').value = fontSize();
@@ -1086,7 +1099,7 @@ async function changeFolder() {
     $('sPath').textContent = info.dir;
     // The open note may have moved: reopen the most recent one.
     cur = null;
-    const all = await invoke('list_notes', { query: '' });
+    const all = await fetchNotes('');
     await openNote(all.length ? all[0].name : await invoke('create_note'));
   } catch (e) {
     $('sErr').textContent = String(e);
@@ -1098,7 +1111,7 @@ $('sClose').addEventListener('click', closeSettings);
 $('settings').addEventListener('mousedown', (e) => { if (e.target === $('settings')) closeSettings(); });
 $('sChange').addEventListener('click', changeFolder);
 $('sOpen').addEventListener('click', () => invoke('open_folder'));
-$('sChars').addEventListener('change', (e) => { setState({ showChars: e.target.checked }); updateChars(); });
+$('sChars').addEventListener('change', (e) => { setState({ showChars: e.target.checked }); updateChars(); applyHeader(); });
 $('sSize').addEventListener('change', (e) => setFont(+e.target.value || 16));
 
 /* ---------- font picker ---------- */
@@ -1203,6 +1216,16 @@ $('selCancel').addEventListener('click', exitSelect);
 $('selAll').addEventListener('click', () => { items.forEach((it) => selected.add(it.name)); paintSelection(); });
 $('selDel').addEventListener('click', deleteSelected);
 for (const b of document.querySelectorAll('#themeSeg button')) b.addEventListener('click', () => applyTheme(b.dataset.theme));
+for (const b of document.querySelectorAll('#sortSeg button')) {
+  b.addEventListener('click', () => {
+    setState({ sortBy: b.dataset.sort });
+    paintSort();
+    refreshList();
+  });
+}
+function paintSort() {
+  for (const b of document.querySelectorAll('#sortSeg button')) b.classList.toggle('on', b.dataset.sort === (byModified() ? 'modified' : 'created'));
+}
 $('pin').addEventListener('click', () => setPinned(!info.state.pinned));
 
 let searchTimer = null;
@@ -1236,6 +1259,9 @@ async function start() {
   $('scopeNote').textContent = I18N.thisNote;
   $('scopeAll').textContent = I18N.allNotes;
   $('sTitle').textContent = I18N.sTitle;
+  $('sSortLbl').textContent = I18N.sSort;
+  document.querySelector('#sortSeg [data-sort=created]').textContent = I18N.sortCreated;
+  document.querySelector('#sortSeg [data-sort=modified]').textContent = I18N.sortModified;
   $('sText').textContent = I18N.sText;
   for (const b of document.querySelectorAll('#tabs button')) {
     b.textContent = I18N['t' + b.dataset.tab[0].toUpperCase() + b.dataset.tab.slice(1)];
