@@ -128,6 +128,14 @@ function build(view, opts) {
   const widget = (from, to, w) => { if (once('w' + from + ':' + to)) out.push(Decoration.replace({ widget: w }).range(from, to)); };
   const spaceAfter = (pos, lineEnd) => (pos < lineEnd && doc.sliceString(pos, pos + 1) === ' ' ? 1 : 0);
 
+  // The trailing spaces of the caret line live in their own plain `white-space: pre` span, so the
+  // webview cannot collapse them and drag the caret in front of them.
+  if (sel.length) {
+    const l = doc.lineAt(sel[0].head);
+    const m = /[ \t]+$/.exec(l.text);
+    if (m && sel[0].head === l.to) mark(l.to - m[0].length, l.to, 'cm-trail');
+  }
+
   for (const { from, to } of view.visibleRanges) {
     syntaxTree(state).iterate({
       from, to,

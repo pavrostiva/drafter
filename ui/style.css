@@ -276,3 +276,4 @@ body.bare main { padding-top: 6px; }
 body.bare #editor .cm-content { padding-top: 22px; }
 body.bare .reader { padding-top: 22px; }
 
+.cm-trail { white-space: pre; }
