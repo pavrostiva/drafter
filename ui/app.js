@@ -11,7 +11,7 @@ const I18N = {
     find: 'Найти', thisNote: 'В заметке', allNotes: 'Во всех', noMatches: 'Нет совпадений',
     today: 'Сегодня', yesterday: 'Вчера', week: 'Предыдущие 7 дней',
     sTitle: 'Настройки', sFolder: 'Папка заметок', sChange: 'Изменить…', sOpen: 'Открыть',
-    sMove: 'Перенести существующие заметки', sView: 'Вид', sChars: 'Показывать число символов сверху',
+    sView: 'Вид', sChars: 'Показывать число символов сверху',
     sSize: 'Размер текста', sFont: 'Шрифт', sFontPh: 'Системный', sFontFind: 'Найти шрифт', sUpd: 'Обновления', check: 'Проверить', checking: 'Проверяю…', upToDate: 'Установлена последняя версия', newVer: 'Доступна версия', install: 'Обновить', downloading: 'Скачиваю…', updFail: 'Не удалось проверить', sAuto: 'Предлагать обновление при запуске', updAsk: 'Обновление займёт несколько секунд. Заметки сохранятся, приложение перезапустится само.', later: 'Позже', sBullet: 'Ставить пробел после маркера списка', sKeys: 'Горячие клавиши', sReset: 'Сбросить',
     pressKeys: 'Нажмите клавиши…', used: 'Уже занято', needMod: 'Нужен Ctrl или Alt', chars: 'симв.',
     a_newNote: 'Новая заметка', a_toggleList: 'Список заметок', a_find: 'Поиск в заметке',
@@ -24,7 +24,7 @@ const I18N = {
     find: 'Find', thisNote: 'This note', allNotes: 'All notes', noMatches: 'No results',
     today: 'Today', yesterday: 'Yesterday', week: 'Previous 7 days',
     sTitle: 'Settings', sFolder: 'Notes folder', sChange: 'Change…', sOpen: 'Open',
-    sMove: 'Move existing notes', sView: 'View', sChars: 'Show character count in the header',
+    sView: 'View', sChars: 'Show character count in the header',
     sSize: 'Text size', sFont: 'Font', sFontPh: 'System default', sFontFind: 'Find a font', sUpd: 'Updates', check: 'Check now', checking: 'Checking…', upToDate: 'You have the latest version', newVer: 'Version available:', install: 'Update', downloading: 'Downloading…', updFail: 'Could not check', sAuto: 'Offer updates at startup', updAsk: 'The update takes a few seconds. Your notes are saved and the app restarts by itself.', later: 'Later', sBullet: 'Add a space after a list marker', sKeys: 'Shortcuts', sReset: 'Reset',
     pressKeys: 'Press keys…', used: 'Already used', needMod: 'Needs Ctrl or Alt', chars: 'chars',
     a_newNote: 'New note', a_toggleList: 'Notes list', a_find: 'Find in note',
@@ -1122,7 +1122,7 @@ async function changeFolder() {
   if (!picked || picked === info.dir) return;
   try {
     await flush();
-    info.dir = await invoke('set_notes_dir', { path: picked, moveExisting: $('sMove').checked });
+    info.dir = await invoke('set_notes_dir', { path: picked, moveExisting: true });
     $('sPath').textContent = info.dir;
     // The open note may have moved: reopen the most recent one.
     cur = null;
@@ -1297,7 +1297,6 @@ async function start() {
   $('sFolder').textContent = I18N.sFolder;
   $('sChange').textContent = I18N.sChange;
   $('sOpen').textContent = I18N.sOpen;
-  $('sMoveLbl').textContent = I18N.sMove;
   $('sView').textContent = I18N.sView;
   $('sCharsLbl').textContent = I18N.sChars;
   $('sHeader').textContent = I18N.sHeader;
