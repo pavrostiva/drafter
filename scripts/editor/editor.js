@@ -1,6 +1,6 @@
 // Live-preview Markdown editor. The document stays plain Markdown; marks are
 // only hidden visually on lines the caret is not on.
-import { EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
+import { EditorSelection, EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType, keymap } from '@codemirror/view';
 import { history, historyKeymap, indentLess, indentMore, insertTab, standardKeymap } from '@codemirror/commands';
 import { indentUnit, syntaxTree } from '@codemirror/language';
@@ -508,6 +508,27 @@ export function create(parent, opts = {}) {
     reveal(pos) { view.dispatch({ effects: EditorView.scrollIntoView(pos, { y: 'center' }) }); },
     replace(from, to, text) { view.dispatch({ changes: { from, to, insert: text } }); },
     refresh() { view.requestMeasure(); },
+    // Toggle an inline mark (**, *, ~~) around the selection, or around nothing when the caret is alone.
+    wrap(mark) {
+      const { state } = view, doc = state.doc, n = mark.length;
+      const changes = [];
+      const ranges = state.selection.ranges.map((r) => {
+        const inner = doc.sliceString(r.from, r.to);
+        const before = doc.sliceString(Math.max(0, r.from - n), r.from), after = doc.sliceString(r.to, Math.min(doc.length, r.to + n));
+        const lone = (str, side) => mark.length > 1 || (side === 'b' ? doc.sliceString(Math.max(0, r.from - n - 1), r.from - n) !== mark : doc.sliceString(r.to + n, r.to + n + 1) !== mark);
+        if (before === mark && after === mark && lone(before, 'b') && lone(after, 'a')) {
+          changes.push({ from: r.from - n, to: r.from, insert: '' }, { from: r.to, to: r.to + n, insert: '' });
+          return { anchor: r.from - n, head: r.to - n };
+        }
+        if (inner.length > 2 * n && inner.startsWith(mark) && inner.endsWith(mark) && (mark.length > 1 || !inner.startsWith(mark + mark))) {
+          changes.push({ from: r.from, to: r.from + n, insert: '' }, { from: r.to - n, to: r.to, insert: '' });
+          return { anchor: r.from, head: r.to - 2 * n };
+        }
+        changes.push({ from: r.from, insert: mark }, { from: r.to, insert: mark });
+        return r.empty ? { anchor: r.from + n } : { anchor: r.from + n, head: r.to + n };
+      });
+      view.dispatch({ changes, selection: EditorSelection.create(ranges.map((r) => EditorSelection.range(r.anchor, r.head ?? r.anchor))), userEvent: 'input', scrollIntoView: true });
+    },
     addEventListener(type, fn, options) {
       if (type === 'wheel') view.dom.addEventListener('wheel', fn, options);
       else if (type === 'scroll') view.scrollDOM.addEventListener('scroll', fn);

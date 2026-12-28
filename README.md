@@ -56,6 +56,7 @@ Hold Ctrl and press Tab to step through the notes. A list shows the date, time a
 | Ctrl + F | Find in the note |
 | Ctrl + Shift + F | Search all notes |
 | Ctrl + P | Keep the window on top of others |
+| Ctrl + B, Ctrl + I, Ctrl + Shift + X | Bold, italic, strikethrough for the selection |
 | Ctrl + `+` / `-` / `0` | Text size |
 | Ctrl + `,` | Settings |
 
