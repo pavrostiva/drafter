@@ -48,7 +48,7 @@ button:active:not(:disabled) { transform: scale(.95); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
 /* ---------- top bar ---------- */
-#top { flex: none; height: 46px; display: flex; align-items: center; justify-content: center; gap: clamp(4px, calc((100vw - 186px) / 4), 30px); padding: 0 8px; }
+#top { flex: none; height: 46px; display: flex; align-items: center; justify-content: space-around; gap: 4px; padding: 0 8px; }
 .icon { flex: none; width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; color: var(--muted); transition: background var(--fast), color var(--fast), transform var(--fast) var(--ease); }
 .icon.sm { width: 26px; height: 26px; border-radius: 9px; }
 .icon:hover { background: var(--hover); color: var(--fg); }
