@@ -31,6 +31,8 @@ The sidebar lists the first lines of each note, grouped by date. It can be searc
 
 You write and read in the same place. Headings, bold text, lists, quotes, code blocks, checkboxes and images are formatted as you type. The Markdown marks appear only on the line where the caret is, so they stay editable. Lists continue on Enter, Tab nests an item, and `- [ ]` makes a checkbox you can click. Ctrl+click opens a link.
 
+Tables are drawn as tables in a smaller font. A wide table shrinks to fit the window. Click a cell to edit the table as Markdown, move the caret out and it is drawn again.
+
 Text copied from a web page or a chat answer is converted to Markdown on paste. `Ctrl+Shift+V` pastes it as plain text. `Ctrl+E` switches to a read-only view of the whole note.
 
 ## Images

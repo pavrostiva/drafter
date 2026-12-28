@@ -110,6 +110,123 @@ function blockImages(opts) {
   });
 }
 
+// ---- rendered tables ----
+// Split a table row into cells with their offsets inside the line (escaped pipes and code spans stay intact).
+function splitRow(text) {
+  const cells = [];
+  let start = 0, inCode = false;
+  const push = (end) => { cells.push({ from: start, to: end, text: text.slice(start, end) }); };
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '\\') { i++; continue; }
+    if (c === '`') inCode = !inCode;
+    else if (c === '|' && !inCode) { push(i); start = i + 1; }
+  }
+  push(text.length);
+  if (cells.length && !cells[0].text.trim()) cells.shift();
+  if (cells.length && !cells[cells.length - 1].text.trim()) cells.pop();
+  return cells;
+}
+
+const INLINE = /(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|~~[^~]+~~|\*[^*\s][^*]*\*|\[[^\]]+\]\([^)]+\))/g;
+function inlineInto(parent, text) {
+  text = text.trim().replace(/\\\|/g, '|');
+  let last = 0;
+  for (const m of text.matchAll(INLINE)) {
+    if (m.index > last) parent.append(text.slice(last, m.index));
+    const t = m[0];
+    let el;
+    if (t.startsWith('**') || t.startsWith('__')) { el = document.createElement('strong'); el.textContent = t.slice(2, -2); }
+    else if (t.startsWith('~~')) { el = document.createElement('s'); el.textContent = t.slice(2, -2); }
+    else if (t.startsWith('`')) { el = document.createElement('code'); el.textContent = t.slice(1, -1); }
+    else if (t.startsWith('[')) { el = document.createElement('span'); el.className = 'cm-link'; el.textContent = t.slice(1, t.indexOf(']')); }
+    else { el = document.createElement('em'); el.textContent = t.slice(1, -1); }
+    parent.append(el);
+    last = m.index + t.length;
+  }
+  if (last < text.length) parent.append(text.slice(last));
+}
+
+class TableWidget extends WidgetType {
+  constructor(lines) { super(); this.lines = lines; }
+  eq(o) { return o.lines.join('\n') === this.lines.join('\n'); }
+  get estimatedHeight() { return this.lines.length * 30; }
+  ignoreEvent() { return false; }
+  toDOM() {
+    const wrap = document.createElement('div');
+    wrap.className = 'cm-tablewrap';
+    const table = document.createElement('table');
+    const align = splitRow(this.lines[1] || '').map((c) => {
+      const t = c.text.trim();
+      return t.startsWith(':') && t.endsWith(':') ? 'center' : t.endsWith(':') ? 'right' : '';
+    });
+    this.lines.forEach((text, li) => {
+      if (li === 1) return;
+      const tr = document.createElement('tr');
+      tr.dataset.line = String(li);
+      splitRow(text).forEach((cell, ci) => {
+        const td = document.createElement(li === 0 ? 'th' : 'td');
+        td.dataset.cell = String(ci);
+        if (align[ci]) td.style.textAlign = align[ci];
+        inlineInto(td, cell.text);
+        tr.append(td);
+      });
+      (li === 0 ? table.createTHead() : (table.tBodies[0] || table.createTBody())).append(tr);
+    });
+    wrap.append(table);
+    // A wide table shrinks to fit the window (down to a limit), then scrolls sideways.
+    const fit = () => {
+      table.style.zoom = '1';
+      const room = wrap.clientWidth, need = table.scrollWidth;
+      if (room > 0 && need > room + 1) table.style.zoom = String(Math.max(0.55, room / need));
+    };
+    requestAnimationFrame(fit);
+    new ResizeObserver(fit).observe(wrap);
+    return wrap;
+  }
+}
+
+// A table is drawn as a real table until the caret is placed inside it; then its Markdown source shows for editing.
+function blockTables() {
+  const compute = (state) => {
+    const out = [];
+    const sel = state.selection.ranges;
+    syntaxTree(state).iterate({
+      enter: (node) => {
+        if (node.name !== 'Table') return;
+        const from = state.doc.lineAt(node.from).from, to = state.doc.lineAt(node.to).to;
+        if (sel.some((r) => r.from <= to && r.to >= from)) return false;
+        const lines = state.doc.sliceString(from, to).split('\n');
+        if (lines.length >= 2) out.push(Decoration.replace({ widget: new TableWidget(lines), block: true }).range(from, to));
+        return false;
+      },
+    });
+    return Decoration.set(out, true);
+  };
+  return StateField.define({
+    create: (state) => compute(state),
+    update: (value, tr) => (tr.docChanged || tr.selection || syntaxTree(tr.startState) !== syntaxTree(tr.state) ? compute(tr.state) : value),
+    provide: (f) => [EditorView.decorations.from(f), EditorView.atomicRanges.of((view) => view.state.field(f))],
+  });
+}
+
+// Put the caret into the clicked cell of a rendered table.
+function enterTable(view, target) {
+  const wrap = target.closest('.cm-tablewrap');
+  if (!wrap) return false;
+  const start = view.state.doc.lineAt(view.posAtDOM(wrap)).number;
+  const tr = target.closest('tr');
+  const li = tr ? +tr.dataset.line : 0;
+  const line = view.state.doc.line(Math.min(start + li, view.state.doc.lines));
+  const cellEl = target.closest('td, th');
+  const cells = splitRow(line.text);
+  const cell = cellEl ? cells[+cellEl.dataset.cell] : null;
+  const pos = cell ? line.from + cell.from + (cell.text.length - cell.text.trimStart().length) : line.to;
+  view.dispatch({ selection: { anchor: Math.min(pos, line.to) }, userEvent: 'select.pointer', scrollIntoView: true });
+  view.focus();
+  return true;
+}
+
 function build(view, opts) {
   const { state } = view;
   const doc = state.doc;
@@ -331,6 +448,7 @@ export function create(parent, opts = {}) {
     }),
     preview(opts),
     blockImages(opts),
+    blockTables(),
     findField,
     rawAllowed,
     EditorView.updateListener.of((u) => {
@@ -344,6 +462,7 @@ export function create(parent, opts = {}) {
       keydown: (e) => { fire('keydown', e); return false; },
       blur: (e) => { fire('blur', e); return false; },
       mousedown: (e, view) => {
+        if (e.button === 0 && e.target && e.target.closest && e.target.closest('.cm-tablewrap')) { e.preventDefault(); return enterTable(view, e.target); }
         if (e.button === 0 && e.target && e.target.closest && e.target.closest('.cm-hr')) {
           // A click on the divider puts the caret at the end of its line and shows the dashes for editing.
           const at = view.state.doc.lineAt(view.posAtDOM(e.target)).to;
