@@ -283,6 +283,6 @@ body.bare .reader { padding-top: 22px; }
 #helpIntro, #helpOutro { margin: 0 0 8px; }
 #helpOutro { margin-top: 10px; }
 .cm-hrline { padding-bottom: 0 !important; }
-.cm-hr { margin: .2em 7% !important; }
+.cm-hr { margin: .2em 7% .7em !important; }
 .note { font-size: 13px; line-height: 1.45; color: var(--muted); }
 .cm-hrline { line-height: 0 !important; }
