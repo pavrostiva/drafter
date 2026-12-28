@@ -118,7 +118,7 @@ body.side #side { width: var(--sw); opacity: 1; visibility: visible; transition:
 .cm-quote { box-shadow: inset 3px 0 0 var(--accent); padding-left: 16px !important; color: var(--muted); }
 .cm-bullet { display: inline-block; text-indent: 0; color: var(--accent); font-weight: 700; }
 .cm-li .cm-fmt { color: var(--accent); }
-.cm-hr { display: block; height: 3px; margin: .45em 7%; border-radius: 3px; background: color-mix(in srgb, var(--muted) 45%, transparent); }
+.cm-hr { display: block; height: 14px; margin: .55em 7%; background: var(--accent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14' viewBox='0 0 120 14'%3E%3Cpath d='M0 7 C 20 -1, 40 -1, 60 7 S 100 15, 120 7' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x center / 120px 14px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14' viewBox='0 0 120 14'%3E%3Cpath d='M0 7 C 20 -1, 40 -1, 60 7 S 100 15, 120 7' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x center / 120px 14px; }
 .cm-task { width: .85em; height: .85em; margin: 0 .4em 0 0; accent-color: var(--accent); vertical-align: -1px; cursor: pointer; }
 .cm-done { color: var(--muted); text-decoration: line-through; }
 .cm-cb { background: var(--hover); font: .9em "Cascadia Mono", Consolas, monospace; padding: 0 16px !important; }
