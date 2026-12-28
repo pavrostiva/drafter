@@ -210,7 +210,7 @@ function build(view, opts) {
         } else if (name === 'HorizontalRule') {
           const l = doc.lineAt(node.from);
           if (lineTouches(node.from, node.to) && state.field(rawAllowed)) mark(node.from, node.to, 'cm-fmt');
-          else widget(l.from, l.to, new RuleWidget());
+          else { line(l.from, 'cm-hrline'); widget(l.from, l.to, new RuleWidget()); }
         } else if (name === 'Link') {
           const marks = [];
           let url = null;

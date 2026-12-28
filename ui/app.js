@@ -15,7 +15,7 @@ const I18N = {
     sSize: 'Размер текста', sFont: 'Шрифт', sFontPh: 'Системный', sFontFind: 'Найти шрифт', sUpd: 'Обновления', check: 'Проверить', checking: 'Проверяю…', upToDate: 'Установлена последняя версия', newVer: 'Доступна версия', install: 'Обновить', downloading: 'Скачиваю…', updFail: 'Не удалось проверить', sAuto: 'Предлагать обновление при запуске', updAsk: 'Обновление займёт несколько секунд. Заметки сохранятся, приложение перезапустится само.', later: 'Позже', sBullet: 'Ставить пробел после маркера списка', sKeys: 'Горячие клавиши', sReset: 'Сбросить',
     pressKeys: 'Нажмите клавиши…', used: 'Уже занято', needMod: 'Нужен Ctrl или Alt', chars: 'симв.',
     a_newNote: 'Новая заметка', a_toggleList: 'Список заметок', a_find: 'Поиск в заметке',
-    a_findAll: 'Поиск по всем заметкам', a_nextNote: 'Следующая заметка', a_prevNote: 'Предыдущая заметка', sTheme: 'Тема', sSort: 'Порядок заметок', sortCreated: 'По созданию', sortModified: 'По изменению', sHeader: 'Шапка', sShTitle: 'Дата заметки', sShToggle: 'Кнопка списка заметок', sShMode: 'Кнопка режима чтения', sShPin: 'Кнопка «поверх окон»', sShNew: 'Кнопка новой заметки', tGeneral: 'Общие', tEditor: 'Редактор', tKeys: 'Клавиши', sText: 'Текст', a_read: 'Режим чтения', a_settings: 'Настройки', sShGear: 'Кнопка настроек', readOn: 'Режим чтения', readOff: 'Вернуться к редактированию', sMd: 'Вставлять страницы из веба как Markdown', sImg: 'Картинки', imgNone: 'Картинок нет', imgClean: 'Удалить неиспользуемые', imgClean0: 'Нечего удалять', copyImg: 'Копировать картинку', showFolder: 'Показать в папке', ctxSelect: 'Выбрать', ctxDelete: 'Удалить…', copyCode: 'Копировать', copied: 'Готово', errImg: 'Не удалось сохранить картинку', copiedImg: 'Картинка скопирована', errCopy: 'Не удалось скопировать картинку', cleanTitle: 'Удалить неиспользуемые картинки?', cleaned: 'Удалено картинок:', tAuto: 'Авто', tLight: 'Светлая', tDark: 'Тёмная', select: 'Выбрать заметки', selAll: 'Выбрать все', delete: 'Удалить', cancel: 'Отмена', confirmText: 'Они будут перемещены в корзину Windows.', errDel: 'Не удалось удалить', a_pin: 'Поверх всех окон', pin: 'Поверх всех окон', unpin: 'Открепить',
+    a_findAll: 'Поиск по всем заметкам', a_nextNote: 'Следующая заметка', a_prevNote: 'Предыдущая заметка', sTheme: 'Тема', sSort: 'Порядок заметок', sortCreated: 'По созданию', sortModified: 'По изменению', sHeader: 'Шапка', sShTitle: 'Дата заметки', sShToggle: 'Кнопка списка заметок', sShMode: 'Кнопка режима чтения', sShPin: 'Кнопка «поверх окон»', sShNew: 'Кнопка новой заметки', tGeneral: 'Общие', tHelp: 'Справка', helpIntro: 'Текст сразу выглядит оформленным, а в файле остаётся обычная разметка Markdown. Знаки разметки видны только на строке, где стоит курсор. Строку с разделителем стрелками не раскрывает, она открывается кликом мышью.', helpOutro: 'Вставка из Word и PowerPoint даёт простой текст. Ctrl+Shift+V вставляет любой текст без оформления. Страницы из веба превращаются в разметку, если включено в настройках.', tEditor: 'Редактор', tKeys: 'Клавиши', sText: 'Текст', a_read: 'Режим чтения', a_settings: 'Настройки', sShGear: 'Кнопка настроек', readOn: 'Режим чтения', readOff: 'Вернуться к редактированию', sMd: 'Вставлять страницы из веба как Markdown', sImg: 'Картинки', imgNone: 'Картинок нет', imgClean: 'Удалить неиспользуемые', imgClean0: 'Нечего удалять', copyImg: 'Копировать картинку', showFolder: 'Показать в папке', ctxSelect: 'Выбрать', ctxDelete: 'Удалить…', copyCode: 'Копировать', copied: 'Готово', errImg: 'Не удалось сохранить картинку', copiedImg: 'Картинка скопирована', errCopy: 'Не удалось скопировать картинку', cleanTitle: 'Удалить неиспользуемые картинки?', cleaned: 'Удалено картинок:', tAuto: 'Авто', tLight: 'Светлая', tDark: 'Тёмная', select: 'Выбрать заметки', selAll: 'Выбрать все', delete: 'Удалить', cancel: 'Отмена', confirmText: 'Они будут перемещены в корзину Windows.', errDel: 'Не удалось удалить', a_pin: 'Поверх всех окон', pin: 'Поверх всех окон', unpin: 'Открепить',
     pickFolder: 'Папка для заметок',
   },
   en: {
@@ -28,7 +28,7 @@ const I18N = {
     sSize: 'Text size', sFont: 'Font', sFontPh: 'System default', sFontFind: 'Find a font', sUpd: 'Updates', check: 'Check now', checking: 'Checking…', upToDate: 'You have the latest version', newVer: 'Version available:', install: 'Update', downloading: 'Downloading…', updFail: 'Could not check', sAuto: 'Offer updates at startup', updAsk: 'The update takes a few seconds. Your notes are saved and the app restarts by itself.', later: 'Later', sBullet: 'Add a space after a list marker', sKeys: 'Shortcuts', sReset: 'Reset',
     pressKeys: 'Press keys…', used: 'Already used', needMod: 'Needs Ctrl or Alt', chars: 'chars',
     a_newNote: 'New note', a_toggleList: 'Notes list', a_find: 'Find in note',
-    a_findAll: 'Search all notes', a_nextNote: 'Next note', a_prevNote: 'Previous note', sTheme: 'Theme', sSort: 'Note order', sortCreated: 'Created', sortModified: 'Modified', sHeader: 'Header', sShTitle: 'Note date', sShToggle: 'Notes list button', sShMode: 'Reading mode button', sShPin: 'Keep on top button', sShNew: 'New note button', tGeneral: 'General', tEditor: 'Editor', tKeys: 'Shortcuts', sText: 'Text', a_read: 'Reading mode', a_settings: 'Settings', sShGear: 'Settings button', readOn: 'Reading mode', readOff: 'Back to editing', sMd: 'Paste web pages as Markdown', sImg: 'Images', imgNone: 'No images', imgClean: 'Remove unused', imgClean0: 'Nothing to remove', copyImg: 'Copy image', showFolder: 'Show in folder', ctxSelect: 'Select', ctxDelete: 'Delete…', copyCode: 'Copy', copied: 'Done', errImg: 'Could not save the image', copiedImg: 'Image copied', errCopy: 'Could not copy the image', cleanTitle: 'Remove unused images?', cleaned: 'Images removed:', tAuto: 'Auto', tLight: 'Light', tDark: 'Dark', select: 'Select notes', selAll: 'Select all', delete: 'Delete', cancel: 'Cancel', confirmText: 'They will be moved to the Recycle Bin.', errDel: 'Could not delete', a_pin: 'Keep on top', pin: 'Keep on top', unpin: 'Unpin',
+    a_findAll: 'Search all notes', a_nextNote: 'Next note', a_prevNote: 'Previous note', sTheme: 'Theme', sSort: 'Note order', sortCreated: 'Created', sortModified: 'Modified', sHeader: 'Header', sShTitle: 'Note date', sShToggle: 'Notes list button', sShMode: 'Reading mode button', sShPin: 'Keep on top button', sShNew: 'New note button', tGeneral: 'General', tHelp: 'Help', helpIntro: 'Text looks formatted right away, while the file keeps plain Markdown. The marks show only on the line where the caret is. A divider line is not opened by the arrow keys, click it with the mouse to edit.', helpOutro: 'Pasting from Word or PowerPoint gives plain text. Ctrl+Shift+V pastes any text without formatting. Web pages are converted to Markdown if that is enabled in settings.', tEditor: 'Editor', tKeys: 'Shortcuts', sText: 'Text', a_read: 'Reading mode', a_settings: 'Settings', sShGear: 'Settings button', readOn: 'Reading mode', readOff: 'Back to editing', sMd: 'Paste web pages as Markdown', sImg: 'Images', imgNone: 'No images', imgClean: 'Remove unused', imgClean0: 'Nothing to remove', copyImg: 'Copy image', showFolder: 'Show in folder', ctxSelect: 'Select', ctxDelete: 'Delete…', copyCode: 'Copy', copied: 'Done', errImg: 'Could not save the image', copiedImg: 'Image copied', errCopy: 'Could not copy the image', cleanTitle: 'Remove unused images?', cleaned: 'Images removed:', tAuto: 'Auto', tLight: 'Light', tDark: 'Dark', select: 'Select notes', selAll: 'Select all', delete: 'Delete', cancel: 'Cancel', confirmText: 'They will be moved to the Recycle Bin.', errDel: 'Could not delete', a_pin: 'Keep on top', pin: 'Keep on top', unpin: 'Unpin',
     pickFolder: 'Notes folder',
   },
 }[LANG];
@@ -812,6 +812,27 @@ for (const [k, id] of Object.entries(HEADER_ITEMS)) {
   });
 }
 
+const HELP = {
+  ru: [['# Заголовок', 'Заголовок. Больше решёток, меньше текст: ## и ###'], ['**жирный**', 'Жирный текст'], ['*курсив*', 'Курсив'], ['~~зачёркнутый~~', 'Зачёркнутый текст'], ['`код`', 'Код в строке'], ['```', 'Блок кода: три знака до и после'], ['- пункт', 'Список. Пробел после знака ставится сам, Tab делает вложенный пункт'], ['1. пункт', 'Нумерованный список'], ['- [ ] дело', 'Задача, галочка ставится кликом'], ['> цитата', 'Цитата'], ['---', 'Волнистый разделитель на отдельной строке'], ['[текст](адрес)', 'Ссылка, открывается через Ctrl + клик'], ['Ctrl+V', 'Картинка из буфера появляется в заметке']],
+  en: [['# Title', 'Heading. More hashes, smaller text: ## and ###'], ['**bold**', 'Bold text'], ['*italic*', 'Italic'], ['~~struck~~', 'Strikethrough'], ['`code`', 'Inline code'], ['```', 'Code block: three marks before and after'], ['- item', 'List. The space after the mark is added for you, Tab makes a nested item'], ['1. item', 'Numbered list'], ['- [ ] task', 'Task, click the box to tick it'], ['> quote', 'Quote'], ['---', 'Wavy divider on its own line'], ['[text](url)', 'Link, opens with Ctrl + click'], ['Ctrl+V', 'An image from the clipboard appears in the note']],
+};
+function renderHelp() {
+  $('helpIntro').textContent = I18N.helpIntro;
+  $('helpOutro').textContent = I18N.helpOutro;
+  const box = $('helpRows');
+  box.textContent = '';
+  for (const [typed, what] of HELP[LANG] || HELP.en) {
+    const row = document.createElement('div');
+    row.className = 'hrow';
+    const k = document.createElement('code');
+    k.textContent = typed;
+    const t = document.createElement('span');
+    t.textContent = what;
+    row.append(k, t);
+    box.appendChild(row);
+  }
+}
+
 function showTab(name) {
   for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.tab === name);
   for (const p of document.querySelectorAll('.pane')) p.classList.toggle('on', p.dataset.pane === name);
@@ -1286,6 +1307,7 @@ async function start() {
   $('scopeNote').textContent = I18N.thisNote;
   $('scopeAll').textContent = I18N.allNotes;
   $('sTitle').textContent = I18N.sTitle;
+  renderHelp();
   $('sSortLbl').textContent = I18N.sSort;
   document.querySelector('#sortSeg [data-sort=created]').textContent = I18N.sortCreated;
   document.querySelector('#sortSeg [data-sort=modified]').textContent = I18N.sortModified;

@@ -276,3 +276,13 @@ body.bare #editor .cm-content { padding-top: 22px; }
 body.bare .reader { padding-top: 22px; }
 
 .cm-trail { white-space: pre; }
+
+.hrow { display: grid; grid-template-columns: 8.5em 1fr; gap: 12px; align-items: baseline; padding: 6px 0; font-size: 13px; }
+.hrow code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; padding: 2px 7px; border-radius: 8px; background: var(--hover); justify-self: start; white-space: nowrap; }
+.hrow span { color: var(--muted); }
+#helpIntro, #helpOutro { margin: 0 0 8px; }
+#helpOutro { margin-top: 10px; }
+.cm-hrline { padding-bottom: 0 !important; }
+.cm-hr { margin: .2em 7% !important; }
+.note { font-size: 13px; line-height: 1.45; color: var(--muted); }
+.cm-hrline { line-height: 0 !important; }

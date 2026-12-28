@@ -67,7 +67,7 @@
         <h2 id="sTitle"></h2>
         <button id="sClose" class="icon sm" aria-label="Close"><svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
       </div>
-      <div class="tabs seg" id="tabs"><button data-tab="general"></button><button data-tab="editor"></button><button data-tab="keys"></button></div>
+      <div class="tabs seg" id="tabs"><button data-tab="general"></button><button data-tab="editor"></button><button data-tab="keys"></button><button data-tab="help"></button></div>
       <div class="card-body">
         <div class="pane on" data-pane="general">
         <section>
@@ -122,6 +122,13 @@
           <h3 id="sImg"></h3>
           <div class="line"><span id="imgText"></span><button id="imgClean" class="btn"></button></div>
         </section>
+        </div>
+        <div class="pane" data-pane="help">
+          <section>
+            <p class="note" id="helpIntro"></p>
+            <div id="helpRows"></div>
+            <p class="note" id="helpOutro"></p>
+          </section>
         </div>
         <div class="pane" data-pane="keys">
         <section>
