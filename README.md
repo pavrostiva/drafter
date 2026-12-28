@@ -63,7 +63,7 @@ Every shortcut except text size can be changed in settings. If you hide the sett
 
 - **General:** notes folder, theme (auto, light, dark), note order (by creation time, which is the default, or by last change), updates.
 - **Help:** a short list of the formatting marks.
-- **Editor:** which header items to show (settings button, list button, date, reading mode, pin, new note, character count), text size and font, paste as Markdown, image cleanup.
+- **Editor:** which header items to show (settings button, list button, date, reading mode, pin, new note, character count; the reading mode button is off by default, Ctrl + E still works), text size and font, paste as Markdown, image cleanup.
 - **Shortcuts:** remap any of the keys above.
 
 ## Install

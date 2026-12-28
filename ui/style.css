@@ -58,7 +58,7 @@ body.side #toggle, #pin.on { color: var(--accent); background: var(--active); }
 #pin.on svg { transform: rotate(-35deg); }
 #title { flex: 1; min-width: 0; text-align: center; color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #chars { flex: none; margin-right: 4px; padding: 3px 9px; border-radius: 10px; background: var(--hover); color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-@media (max-width: 360px) { #title { display: none; } #top { justify-content: space-between; } }
+@media (max-width: 360px) { #top { justify-content: space-between; } }
 
 /* ---------- layout ---------- */
 main { position: relative; flex: 1; min-height: 0; display: flex; padding: 0 8px 8px; }

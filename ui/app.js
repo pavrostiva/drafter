@@ -149,6 +149,24 @@ const fmtDayYear = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short'
 const fmtMonth = new Intl.DateTimeFormat(loc, { month: 'long' });
 const fmtMonthYear = new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric' });
 const fmtFull = new Intl.DateTimeFormat(loc, { dateStyle: 'long', timeStyle: 'short' });
+// The date in the header gets shorter step by step when the window is narrow.
+const TITLE_FORMATS = [
+  fmtFull,
+  new Intl.DateTimeFormat(loc, { dateStyle: 'medium', timeStyle: 'short' }),
+  new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+  new Intl.DateTimeFormat(loc, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+  new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit' }),
+];
+let titleTs = null;
+function fitTitle() {
+  const el = $('title');
+  if (titleTs == null || getComputedStyle(el).display === 'none') return;
+  for (const f of TITLE_FORMATS) {
+    el.textContent = f.format(new Date(titleTs));
+    if (el.scrollWidth <= el.clientWidth) break;
+  }
+}
+new ResizeObserver(fitTitle).observe($('title'));
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // Notes are ordered and dated by creation time unless the user picks the modified time in settings.
@@ -257,7 +275,7 @@ async function showTitle(fullName) {
   const m = /^(\d{4})-(\d{2})-(\d{2})[ _](\d{2})-(\d{2})-(\d{2})/.exec(name);
   let ts = m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : null;
   if (ts == null) ts = await invoke('note_created', { name: fullName }).catch(() => Date.now());
-  if (fullName === cur) $('title').textContent = fmtFull.format(new Date(ts));
+  if (fullName === cur) { titleTs = ts; fitTitle(); }
 }
 
 async function openNote(name) {
@@ -795,13 +813,14 @@ editor.addEventListener('drop', (e) => {
   addImages(images);
 });
 
+// Everything is shown by default except the reading mode button.
+const isHidden = (k) => { const h = (info.state.hide || {})[k]; return h === undefined ? k === 'mode' : !!h; };
 const HEADER_ITEMS = { gear: 'sShGear', toggle: 'sShToggle', title: 'sShTitle', mode: 'sShMode', pin: 'sShPin', new: 'sShNew' };
 
 function applyHeader() {
-  const hide = info.state.hide || {};
-  for (const k of Object.keys(HEADER_ITEMS)) body.classList.toggle('h-' + k, !!hide[k]);
+  for (const k of Object.keys(HEADER_ITEMS)) body.classList.toggle('h-' + k, isHidden(k));
   // With nothing left in the header the whole bar goes away and the note uses the full height.
-  body.classList.toggle('bare', Object.keys(HEADER_ITEMS).every((k) => hide[k]) && !info.state.showChars);
+  body.classList.toggle('bare', Object.keys(HEADER_ITEMS).every(isHidden) && !info.state.showChars);
 }
 
 for (const [k, id] of Object.entries(HEADER_ITEMS)) {
@@ -1116,7 +1135,7 @@ function openSettings() {
   $('sErr').textContent = '';
   paintSort();
   $('sChars').checked = !!info.state.showChars;
-  for (const [k, id] of Object.entries(HEADER_ITEMS)) $(id).checked = !(info.state.hide || {})[k];
+  for (const [k, id] of Object.entries(HEADER_ITEMS)) $(id).checked = !isHidden(k);
   $('sSize').value = fontSize();
   $('fontBtn').textContent = info.state.fontFamily || I18N.sFontPh;
   $('fontPanel').classList.remove('open');
