@@ -335,6 +335,7 @@ export function create(parent, opts = {}) {
     rawAllowed,
     EditorView.updateListener.of((u) => {
       if (u.docChanged) fire('input', new Event('input'));
+      if ((u.selectionSet || u.docChanged) && opts.onSelection) { const r = u.state.selection.main; opts.onSelection(r.to - r.from); }
     }),
     Prec.highest(EditorView.domEventHandlers({
       paste: (e) => fire('paste', e),

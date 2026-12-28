@@ -11,7 +11,7 @@ const I18N = {
     find: 'Найти', thisNote: 'В заметке', allNotes: 'Во всех', noMatches: 'Нет совпадений',
     today: 'Сегодня', yesterday: 'Вчера', week: 'Предыдущие 7 дней',
     sTitle: 'Настройки', sFolder: 'Папка заметок', sChange: 'Изменить…', sOpen: 'Открыть',
-    sView: 'Вид', sChars: 'Показывать число символов сверху',
+    sView: 'Вид', sChars: 'Показывать число символов сверху', sSel: 'Показывать число выделенных символов', chars2: 'симв.',
     sSize: 'Размер текста', sFont: 'Шрифт', sFontPh: 'Системный', sFontFind: 'Найти шрифт', sUpd: 'Обновления', check: 'Проверить', checking: 'Проверяю…', upToDate: 'Установлена последняя версия', newVer: 'Доступна версия', install: 'Обновить', downloading: 'Скачиваю…', updFail: 'Не удалось проверить', sAuto: 'Предлагать обновление при запуске', updAsk: 'Обновление займёт несколько секунд. Заметки сохранятся, приложение перезапустится само.', later: 'Позже', sBullet: 'Ставить пробел после маркера списка', sKeys: 'Горячие клавиши', sReset: 'Сбросить',
     pressKeys: 'Нажмите клавиши…', used: 'Уже занято', needMod: 'Нужен Ctrl или Alt', chars: 'симв.',
     a_newNote: 'Новая заметка', a_toggleList: 'Список заметок', a_find: 'Поиск в заметке',
@@ -24,7 +24,7 @@ const I18N = {
     find: 'Find', thisNote: 'This note', allNotes: 'All notes', noMatches: 'No results',
     today: 'Today', yesterday: 'Yesterday', week: 'Previous 7 days',
     sTitle: 'Settings', sFolder: 'Notes folder', sChange: 'Change…', sOpen: 'Open',
-    sView: 'View', sChars: 'Show character count in the header',
+    sView: 'View', sChars: 'Show character count in the header', sSel: 'Show the number of selected characters', chars2: 'chars',
     sSize: 'Text size', sFont: 'Font', sFontPh: 'System default', sFontFind: 'Find a font', sUpd: 'Updates', check: 'Check now', checking: 'Checking…', upToDate: 'You have the latest version', newVer: 'Version available:', install: 'Update', downloading: 'Downloading…', updFail: 'Could not check', sAuto: 'Offer updates at startup', updAsk: 'The update takes a few seconds. Your notes are saved and the app restarts by itself.', later: 'Later', sBullet: 'Add a space after a list marker', sKeys: 'Shortcuts', sReset: 'Reset',
     pressKeys: 'Press keys…', used: 'Already used', needMod: 'Needs Ctrl or Alt', chars: 'chars',
     a_newNote: 'New note', a_toggleList: 'Notes list', a_find: 'Find in note',
@@ -68,6 +68,7 @@ const editor = DrafterEditor.create(editorEl, {
     for (const i of editorEl.querySelectorAll('.cm-img.picked')) i.classList.remove('picked');
     el.classList.add('picked');
   },
+  onSelection: (n) => showSelCount(n),
   autoBullet: () => info.state.autoBullet !== false,
   openUrl: (url) => invoke('open_url', { url }).catch(() => {}),
 });
@@ -202,6 +203,17 @@ function compact(n) {
 }
 
 let charsFrame = 0;
+// A small badge in the bottom right corner shows how many characters are selected.
+let selTimer = 0;
+function showSelCount(n) {
+  const el = $('selcount');
+  const on = n > 0 && info && info.state.showSel !== false;
+  clearTimeout(selTimer);
+  if (!on) { el.classList.remove('on'); return; }
+  el.textContent = `${compact(n)} ${I18N.chars2}`;
+  el.classList.add('on');
+}
+
 function updateChars() {
   const el = $('chars');
   const on = !!info.state.showChars;
@@ -1135,6 +1147,7 @@ function openSettings() {
   $('sErr').textContent = '';
   paintSort();
   $('sChars').checked = !!info.state.showChars;
+  $('sSel').checked = info.state.showSel !== false;
   for (const [k, id] of Object.entries(HEADER_ITEMS)) $(id).checked = !isHidden(k);
   $('sSize').value = fontSize();
   $('fontBtn').textContent = info.state.fontFamily || I18N.sFontPh;
@@ -1179,6 +1192,7 @@ $('sClose').addEventListener('click', closeSettings);
 $('settings').addEventListener('mousedown', (e) => { if (e.target === $('settings')) closeSettings(); });
 $('sChange').addEventListener('click', changeFolder);
 $('sOpen').addEventListener('click', () => invoke('open_folder'));
+$('sSel').addEventListener('change', (e) => { setState({ showSel: e.target.checked }); if (!e.target.checked) $('selcount').classList.remove('on'); });
 $('sChars').addEventListener('change', (e) => { setState({ showChars: e.target.checked }); updateChars(); applyHeader(); });
 $('sSize').addEventListener('change', (e) => setFont(+e.target.value || 16));
 
@@ -1341,6 +1355,7 @@ async function start() {
   $('sOpen').textContent = I18N.sOpen;
   $('sView').textContent = I18N.sView;
   $('sCharsLbl').textContent = I18N.sChars;
+  $('sSelLbl').textContent = I18N.sSel;
   $('sHeader').textContent = I18N.sHeader;
   for (const [k, id] of Object.entries(HEADER_ITEMS)) $(id + 'Lbl').textContent = I18N[id];
   $('sSizeLbl').textContent = I18N.sSize;
