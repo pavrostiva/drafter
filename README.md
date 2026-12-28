@@ -37,7 +37,7 @@ Text copied from a web page or a chat answer is converted to Markdown on paste. 
 
 Paste an image or drop a file into a note. It is stored unchanged in the `assets` folder next to the note. Click an image to select it, then press Ctrl+C to copy it, or right-click for Copy and Show in folder.
 
-Images stay on disk when a note is deleted. Settings shows how much space they take and how many are unused, and can move the unused ones to the Recycle Bin.
+Images that no note refers to any more are moved to the Recycle Bin a few seconds after the app starts, so they do not pile up. Settings shows how much space images take and can run the same cleanup right away.
 
 ## Switching notes
 

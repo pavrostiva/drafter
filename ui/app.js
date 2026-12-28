@@ -1336,6 +1336,8 @@ async function start() {
   if (last && (await invoke('note_exists', { name: last }).catch(() => false))) await openNote(last);
   else await openNote(await invoke('create_note'));
   invoke('ready');
+  // Images no longer used by any note go to the Recycle Bin a few seconds after start.
+  setTimeout(() => invoke('clean_images').catch(() => {}), 6000);
   if (info.state.autoUpdate !== false) setTimeout(() => checkUpdate(false), 4000);
 }
 

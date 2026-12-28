@@ -24,6 +24,7 @@ class ListWidget extends WidgetType {
 
 class RuleWidget extends WidgetType {
   eq() { return true; }
+  ignoreEvent() { return false; }
   toDOM() {
     const s = document.createElement('span');
     s.className = 'cm-hr';
@@ -208,7 +209,7 @@ function build(view, opts) {
           else mark(node.from, node.to, 'cm-fmt');
         } else if (name === 'HorizontalRule') {
           const l = doc.lineAt(node.from);
-          if (lineTouches(node.from, node.to)) mark(node.from, node.to, 'cm-fmt');
+          if (lineTouches(node.from, node.to) && state.field(rawAllowed)) mark(node.from, node.to, 'cm-fmt');
           else widget(l.from, l.to, new RuleWidget());
         } else if (name === 'Link') {
           const marks = [];
@@ -241,10 +242,23 @@ function build(view, opts) {
   return { decos: Decoration.set(out, true), atoms: Decoration.set(atoms, true) };
 }
 
+// True while the caret got to its place by mouse or typing; false after keyboard navigation.
+// A divider line only turns back into "---" in the first case, so arrowing through notes stays calm.
+const showRaw = StateEffect.define();
+const rawAllowed = StateField.define({
+  create: () => true,
+  update(value, tr) {
+    if (tr.effects.some((e) => e.is(showRaw))) return true;
+    if (tr.docChanged || tr.isUserEvent('select.pointer')) return true;
+    if (tr.selection && tr.isUserEvent('select')) return false;
+    return value;
+  },
+});
+
 const preview = (opts) => ViewPlugin.fromClass(class {
   constructor(view) { ({ decos: this.decorations, atoms: this.atoms } = build(view, opts)); }
   update(u) {
-    if (u.docChanged || u.viewportChanged || u.selectionSet || u.focusChanged || syntaxTree(u.startState) !== syntaxTree(u.state)) {
+    if (u.docChanged || u.viewportChanged || u.selectionSet || u.focusChanged || u.startState.field(rawAllowed) !== u.state.field(rawAllowed) || syntaxTree(u.startState) !== syntaxTree(u.state)) {
       ({ decos: this.decorations, atoms: this.atoms } = build(u.view, opts));
     }
   }
@@ -318,6 +332,7 @@ export function create(parent, opts = {}) {
     preview(opts),
     blockImages(opts),
     findField,
+    rawAllowed,
     EditorView.updateListener.of((u) => {
       if (u.docChanged) fire('input', new Event('input'));
     }),
@@ -328,6 +343,14 @@ export function create(parent, opts = {}) {
       keydown: (e) => { fire('keydown', e); return false; },
       blur: (e) => { fire('blur', e); return false; },
       mousedown: (e, view) => {
+        if (e.button === 0 && e.target && e.target.closest && e.target.closest('.cm-hr')) {
+          // A click on the divider puts the caret at the end of its line and shows the dashes for editing.
+          const at = view.state.doc.lineAt(view.posAtDOM(e.target)).to;
+          view.dispatch({ selection: { anchor: at }, effects: showRaw.of(null), userEvent: 'select.pointer' });
+          view.focus();
+          e.preventDefault();
+          return true;
+        }
         if (e.button !== 0 || !(e.ctrlKey || e.metaKey)) return false;
         const pos = view.posAtCoords({ x: e.clientX, y: e.clientY });
         const url = pos == null ? null : linkAt(view.state, pos);
