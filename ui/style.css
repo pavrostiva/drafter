@@ -48,7 +48,7 @@ button:active:not(:disabled) { transform: scale(.95); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
 /* ---------- top bar ---------- */
-#top { flex: none; height: 46px; display: flex; align-items: center; gap: 2px; padding: 0 8px; }
+#top { flex: none; height: 46px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; }
 .icon { flex: none; width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; color: var(--muted); transition: background var(--fast), color var(--fast), transform var(--fast) var(--ease); }
 .icon.sm { width: 26px; height: 26px; border-radius: 9px; }
 .icon:hover { background: var(--hover); color: var(--fg); }
@@ -58,7 +58,6 @@ body.side #toggle, #pin.on { color: var(--accent); background: var(--active); }
 #pin.on svg { transform: rotate(-35deg); }
 #title { flex: 1; min-width: 0; text-align: center; color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #chars { flex: none; margin-right: 4px; padding: 3px 9px; border-radius: 10px; background: var(--hover); color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-@media (max-width: 360px) { #top { justify-content: space-between; } }
 
 /* ---------- layout ---------- */
 main { position: relative; flex: 1; min-height: 0; display: flex; padding: 0 8px 8px; }
@@ -244,7 +243,7 @@ body.reading #editor { display: none; }
 .fopt { display: block; width: 100%; padding: 7px 12px; border-radius: 10px; text-align: left; font-size: 15px; content-visibility: auto; contain-intrinsic-size: auto 34px; transition: background var(--fast); }
 .fopt:hover { background: var(--hover); }
 .fopt.on { background: var(--active); }
-#gear { position: relative; margin-left: auto; }
+#gear { position: relative; }
 #gear.dot::after { content: ""; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 
 /* ---------- misc ---------- */
@@ -256,7 +255,7 @@ body.reading #editor { display: none; }
 
 /* header visibility */
 body.h-gear #gear, body.h-toggle #toggle, body.h-mode #mode, body.h-pin #pin, body.h-new #new { display: none; }
-body.h-title #title { visibility: hidden; }
+body.h-title #title { display: none; }
 
 /* ---------- note switcher (Ctrl+Tab) ---------- */
 #switch { max-height: calc(100vh - 16px); overflow: hidden; position: fixed; z-index: 90; left: 50%; top: 50%; width: min(460px, calc(100vw - 24px)); padding: 6px; border-radius: 18px; background: var(--raised); box-shadow: var(--shadow); transform: translate(-50%, -48%) scale(.97); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--fast), transform var(--fast) var(--ease), visibility 0s linear var(--fast); }
