@@ -292,3 +292,18 @@ body.bare .reader { padding-top: 22px; }
 #switch .row.newest::before, #switch .row.oldest::after { content: ""; position: absolute; left: 14px; right: 14px; height: 3px; border-radius: 3px; }
 #switch .row.newest::before { top: 0; background: var(--accent); }
 #switch .row.oldest::after { bottom: 0; background: #e5645c; }
+
+/* narrow windows: tighter settings card, stacked rows */
+@media (max-width: 400px) {
+  .modal { padding: 6px; }
+  .card { border-radius: 18px; }
+  .card-head { padding: 10px 10px 2px 14px; }
+  .card-body { padding: 2px 14px 16px; }
+  .tabs { margin: 4px 14px 2px; }
+  .tabs button { padding: 5px 2px; font-size: 12px; }
+  .card .line { flex-wrap: wrap; row-gap: 6px; }
+  .krow { flex-direction: column; align-items: stretch; gap: 4px; padding: 6px 0; }
+  .krow .kbtn { width: 100%; min-width: 0; }
+  .hrow { grid-template-columns: 1fr; gap: 3px; }
+  .fbtn { max-width: 100%; }
+}
