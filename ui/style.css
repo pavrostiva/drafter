@@ -286,3 +286,9 @@ body.bare .reader { padding-top: 22px; }
 .cm-hr { margin: .2em 7% .7em !important; }
 .note { font-size: 13px; line-height: 1.45; color: var(--muted); }
 .cm-hrline { line-height: 0 !important; }
+
+/* ends of the list while switching: green line above the newest note, red line under the oldest */
+#switch .row { position: relative; }
+#switch .row.newest::before, #switch .row.oldest::after { content: ""; position: absolute; left: 14px; right: 14px; height: 3px; border-radius: 3px; }
+#switch .row.newest::before { top: 0; background: var(--accent); }
+#switch .row.oldest::after { bottom: 0; background: #e5645c; }

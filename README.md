@@ -48,7 +48,7 @@ Hold Ctrl and press Tab to step through the notes. A list shows the date, time a
 | Keys | Action |
 | --- | --- |
 | Ctrl + T | New note |
-| Ctrl + Tab, Ctrl + Shift + Tab | Switch notes |
+| Ctrl + Tab, Ctrl + Shift + Tab | Switch to a newer or an older note |
 | Ctrl + O | Show or hide the list |
 | Ctrl + E | Reading mode |
 | Ctrl + F | Find in the note |
