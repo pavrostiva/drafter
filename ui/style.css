@@ -139,7 +139,9 @@ body.side #side { width: var(--sw); opacity: 1; visibility: visible; transition:
 .reader { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 14px 30px 40px; user-select: text; font: var(--size)/1.75 var(--font); overflow-wrap: break-word; }
 body.reading .reader { display: block; animation: fade .18s var(--ease); }
 body.reading #editor { display: none; }
-#mode.on { color: var(--accent); background: var(--active); }
+#mode.on { color: var(--fg); }
+#mode svg circle { transition: fill var(--fast); }
+#mode.on svg circle { fill: currentColor; }
 .reader.plain { white-space: pre-wrap; }
 .reader > :first-child { margin-top: 0; }
 .reader h1, .reader h2, .reader h3, .reader h4 { line-height: 1.3; margin: 1.4em 0 .5em; font-weight: 650; }
