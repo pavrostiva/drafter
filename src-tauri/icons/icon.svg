@@ -18,6 +18,7 @@
   </defs>
   <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#bg)"/>
   <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#gloss)"/>
+  <g transform="translate(16 26) scale(.84)">
   <g filter="url(#sh)">
     <path d="M64 44 H152 L190 82 V204 a14 14 0 0 1 -14 14 H64 a14 14 0 0 1 -14 -14 V58 a14 14 0 0 1 14 -14 Z" fill="#fffdf8"/>
   </g>
@@ -26,7 +27,8 @@
   <path d="M72 124 C 88 104, 104 104, 120 124 S 152 144, 168 124" fill="none" stroke="url(#gold)" stroke-width="12" stroke-linecap="round"/>
   <rect x="72" y="156" width="96" height="11" rx="5.5" fill="#cfe9dd"/>
   <rect x="72" y="180" width="62" height="11" rx="5.5" fill="#cfe9dd"/>
-  <g transform="translate(184 176) rotate(40)" filter="url(#sh)">
+  </g>
+  <g transform="translate(170 166) rotate(40) scale(1.1)" filter="url(#sh)">
     <rect x="-17" y="-92" width="34" height="18" rx="8" fill="#ff7a8a"/>
     <rect x="-17" y="-76" width="34" height="10" fill="#e3e8f0"/>
     <rect x="-17" y="-66" width="34" height="96" fill="url(#gold)"/>
