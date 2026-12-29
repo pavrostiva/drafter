@@ -1,12 +1,12 @@
 /* One surface: the window, sidebar and page share the same color. Keep --bg in sync with src-tauri/src/lib.rs. */
 :root {
-  --bg: #f7f8f6;
-  --fg: #1f2421;
-  --muted: #7b827e;
+  --bg: #f9f8f5;
+  --fg: #222220;
+  --muted: #85847f;
   --hover: rgba(0, 0, 0, .05);
   --active: rgba(63, 155, 120, .16);
   --accent: #3f9b78;
-  --raised: #eef0ed;
+  --raised: #efeee9;
   --shadow: 0 8px 28px rgba(0, 0, 0, .14);
   --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --size: 16px;
