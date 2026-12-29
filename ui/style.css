@@ -321,3 +321,6 @@ body.bare .reader { padding-top: 22px; }
 .cm-tablewrap th:first-child { border-top-left-radius: 8px; }
 .cm-tablewrap th:last-child { border-top-right-radius: 8px; }
 .cm-tablewrap code { font: .95em "Cascadia Mono", Consolas, monospace; padding: 0 4px; border-radius: 5px; background: var(--hover); }
+
+/* with many notes the scroll thumb must stay easy to grab */
+::-webkit-scrollbar-thumb { min-height: 56px; }

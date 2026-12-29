@@ -243,6 +243,7 @@ function updateChars() {
 
 async function refreshList() {
   const q = search.value;
+  if (q !== lastQuery) { lastQuery = q; listLimit = BATCH; listEl.scrollTop = 0; }
   items = await fetchNotes(q);
   if (q !== search.value) return;
   listEl.textContent = '';
@@ -256,9 +257,27 @@ async function refreshList() {
   for (const n of [...selected]) if (!items.some((it) => it.name === n)) selected.delete(n);
   listEl.classList.toggle('anim', animateNext);
   animateNext = false;
-  let group = null, idx = 0;
+  // Only the first batch is drawn; older notes are added while the list is scrolled down.
+  const at = items.findIndex((it) => it.name === cur);
+  listLimit = Math.max(listLimit, BATCH, at + 12);
+  listDrawn = { count: 0, group: null, idx: 0 };
+  drawItems();
+  const c = listEl.querySelector('.cur');
+  if (c) c.scrollIntoView({ block: 'nearest' });
+}
+
+let lastQuery = '';
+const BATCH = 40;
+let listLimit = BATCH;
+let listDrawn = { count: 0, group: null, idx: 0 };
+
+function drawItems() {
+  const end = Math.min(items.length, listLimit);
+  if (listDrawn.count >= end) return;
   const frag = document.createDocumentFragment();
-  for (const it of items) {
+  let { group, idx } = listDrawn;
+  for (let i = listDrawn.count; i < end; i++) {
+    const it = items[i];
     const g = groupOf(timeOf(it));
     if (g !== group) {
       group = g;
@@ -284,10 +303,16 @@ async function refreshList() {
     b.addEventListener('click', (e) => onItemClick(e, it.name));
     frag.append(b);
   }
+  listDrawn = { count: end, group, idx };
   listEl.append(frag);
-  const c = listEl.querySelector('.cur');
-  if (c) c.scrollIntoView({ block: 'nearest' });
 }
+
+listEl.addEventListener('scroll', () => {
+  if (listDrawn.count < items.length && listEl.scrollTop + listEl.clientHeight > listEl.scrollHeight - 400) {
+    listLimit = listDrawn.count + BATCH;
+    drawItems();
+  }
+}, { passive: true });
 
 /* ---------- notes ---------- */
 
