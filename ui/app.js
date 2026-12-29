@@ -127,8 +127,21 @@ function persist() {
   dirty = false;
   queue = queue
     .then(() => invoke('save_note', { name, text }))
+    .then(() => listSoon())
     .catch((e) => { dirty = true; console.error(e); });
   return queue;
+}
+
+// While the sidebar is open its list follows what is being typed (a new note appears as soon as it has text).
+let listTimer = 0;
+function listSoon() {
+  if (!sideOpen() || selecting) return;
+  clearTimeout(listTimer);
+  listTimer = setTimeout(async () => {
+    const top = listEl.scrollTop;
+    await refreshList();
+    listEl.scrollTop = top;
+  }, 500);
 }
 
 function schedule() {
@@ -147,19 +160,19 @@ function flush() {
 const loc = navigator.language;
 const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 const DAY = 86400000;
-const fmtTime = new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit' });
+const fmtTime = new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const fmtDay = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short' });
 const fmtDayYear = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', year: 'numeric' });
 const fmtMonth = new Intl.DateTimeFormat(loc, { month: 'long' });
 const fmtMonthYear = new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric' });
-const fmtFull = new Intl.DateTimeFormat(loc, { dateStyle: 'long', timeStyle: 'short' });
+const fmtFull = new Intl.DateTimeFormat(loc, { dateStyle: 'long', timeStyle: 'short', hourCycle: 'h23' });
 // The date in the header gets shorter step by step when the window is narrow.
 const TITLE_FORMATS = [
   fmtFull,
-  new Intl.DateTimeFormat(loc, { dateStyle: 'medium', timeStyle: 'short' }),
-  new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
-  new Intl.DateTimeFormat(loc, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
-  new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit' }),
+  new Intl.DateTimeFormat(loc, { dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23' }),
+  new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
+  new Intl.DateTimeFormat(loc, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
+  new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
 ];
 let titleTs = null;
 function fitTitle() {
@@ -428,8 +441,8 @@ async function cycle(dir) {
 
 const fmtLong = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'long' });
 const fmtLongYear = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'long', year: 'numeric' });
-const fmtClock = new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', hour12: false });
-const fmtClockSec = new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+const fmtClock = new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const fmtClockSec = new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
 let sw = null; // { list, idx, labels, loading, released }
 
 // "25 December · 01:53"; seconds are added only when two notes share the same minute.
