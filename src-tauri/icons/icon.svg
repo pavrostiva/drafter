@@ -18,6 +18,7 @@
   </defs>
   <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#bg)"/>
   <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#gloss)"/>
+  <g transform="translate(-23 -11)">
   <g transform="translate(16 26) scale(.84)">
   <g filter="url(#sh)">
     <path d="M64 44 H152 L190 82 V204 a14 14 0 0 1 -14 14 H64 a14 14 0 0 1 -14 -14 V58 a14 14 0 0 1 14 -14 Z" fill="#fffdf8"/>
@@ -34,5 +35,6 @@
     <rect x="-17" y="-66" width="34" height="96" fill="url(#gold)"/>
     <path d="M-17 30 L17 30 L0 68 Z" fill="#ffe8bf"/>
     <path d="M-6 54 L6 54 L0 68 Z" fill="#23203a"/>
+  </g>
   </g>
 </svg>
