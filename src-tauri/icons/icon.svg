@@ -8,36 +8,29 @@
       <stop offset="0" stop-color="#fff" stop-opacity=".3"/>
       <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="face1" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#ffd95e"/>
-      <stop offset="1" stop-color="#ffc233"/>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd24d"/>
+      <stop offset="1" stop-color="#f59e0b"/>
     </linearGradient>
-    <linearGradient id="face2" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#f4a91c"/>
-      <stop offset="1" stop-color="#d98a0b"/>
-    </linearGradient>
-    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#f1f3f6"/>
-      <stop offset=".5" stop-color="#c3c9d3"/>
-      <stop offset="1" stop-color="#a4acb9"/>
-    </linearGradient>
-    <filter id="sh" x="-30%" y="-30%" width="170%" height="170%">
-      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#032e24" flood-opacity=".5"/>
+    <filter id="sh" x="-20%" y="-20%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#04382b" flood-opacity=".45"/>
     </filter>
   </defs>
   <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#bg)"/>
   <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#gloss)"/>
-  <!-- the line the pencil has just drawn -->
-  <path d="M40 206 C 62 184, 84 184, 104 206 S 144 228, 168 204" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="12" stroke-linecap="round"/>
-  <!-- pencil, tip at the bottom left -->
-  <g transform="translate(138 114) rotate(45)" filter="url(#sh)">
-    <rect x="-30" y="-118" width="60" height="30" rx="13" fill="#ff7388"/>
-    <rect x="-30" y="-92" width="60" height="18" fill="url(#metal)"/>
-    <rect x="-30" y="-92" width="60" height="3" fill="#fff" opacity=".5"/>
-    <rect x="-30" y="-74" width="30" height="128" fill="url(#face1)"/>
-    <rect x="0" y="-74" width="30" height="128" fill="url(#face2)"/>
-    <path d="M-30 54 L30 54 L0 112 Z" fill="#ffe6bd"/>
-    <path d="M0 54 L30 54 L0 112 Z" fill="#f2cd96"/>
-    <path d="M-10 90 L10 90 L0 112 Z" fill="#2b2440"/>
+  <g filter="url(#sh)">
+    <path d="M64 44 H152 L190 82 V204 a14 14 0 0 1 -14 14 H64 a14 14 0 0 1 -14 -14 V58 a14 14 0 0 1 14 -14 Z" fill="#fffdf8"/>
+  </g>
+  <path d="M152 44 L190 82 H166 a14 14 0 0 1 -14 -14 Z" fill="#d9efe5"/>
+  <rect x="72" y="70" width="58" height="14" rx="7" fill="#0f8a68"/>
+  <path d="M72 124 C 88 104, 104 104, 120 124 S 152 144, 168 124" fill="none" stroke="url(#gold)" stroke-width="12" stroke-linecap="round"/>
+  <rect x="72" y="156" width="96" height="11" rx="5.5" fill="#cfe9dd"/>
+  <rect x="72" y="180" width="62" height="11" rx="5.5" fill="#cfe9dd"/>
+  <g transform="translate(184 176) rotate(40)" filter="url(#sh)">
+    <rect x="-17" y="-92" width="34" height="18" rx="8" fill="#ff7a8a"/>
+    <rect x="-17" y="-76" width="34" height="10" fill="#e3e8f0"/>
+    <rect x="-17" y="-66" width="34" height="96" fill="url(#gold)"/>
+    <path d="M-17 30 L17 30 L0 68 Z" fill="#ffe8bf"/>
+    <path d="M-6 54 L6 54 L0 68 Z" fill="#23203a"/>
   </g>
 </svg>
