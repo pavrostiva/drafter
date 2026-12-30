@@ -227,6 +227,25 @@ function enterTable(view, target) {
   return true;
 }
 
+// Ctrl+Shift+Up / Down extend the selection to the start / end of the current line first, and only then to the next one.
+const extendByLine = (forward) => (view) => {
+  const { state } = view;
+  view.dispatch({
+    selection: EditorSelection.create(state.selection.ranges.map((r) => {
+      const l = state.doc.lineAt(r.head);
+      let to = forward ? l.to : l.from;
+      if (to === r.head) {
+        const n = forward ? l.number + 1 : l.number - 1;
+        if (n >= 1 && n <= state.doc.lines) to = forward ? state.doc.line(n).to : state.doc.line(n).from;
+      }
+      return EditorSelection.range(r.anchor, to);
+    })),
+    scrollIntoView: true,
+    userEvent: 'select',
+  });
+  return true;
+};
+
 function build(view, opts) {
   const { state } = view;
   const doc = state.doc;
@@ -421,7 +440,7 @@ export function create(parent, opts = {}) {
   const extensions = [
     history(),
     markdown({ base: markdownLanguage, extensions: [{ remove: ['SetextHeading'] }] }),
-    keymap.of([{ key: 'Tab', run: tab }, { key: 'Shift-Tab', run: indentLess }, ...standardKeymap, ...historyKeymap]),
+    keymap.of([{ key: 'Mod-Shift-ArrowUp', run: extendByLine(false) }, { key: 'Mod-Shift-ArrowDown', run: extendByLine(true) }, { key: 'Tab', run: tab }, { key: 'Shift-Tab', run: indentLess }, ...standardKeymap, ...historyKeymap]),
     indentUnit.of('    '),
     EditorState.tabSize.of(4),
     EditorView.lineWrapping,
