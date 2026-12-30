@@ -43,6 +43,8 @@ Images that no note refers to any more are moved to the Recycle Bin a few second
 
 ## Switching notes
 
+Drafter remembers where you stopped in each note, both the scroll position and the caret, so coming back to a note puts you in the same place, also after a restart. A note you have not opened before starts at its end.
+
 Hold Ctrl and press Tab to step through the notes. A list shows the date, time and first line of each one, and the selected note opens when Ctrl is released. Seconds appear in the label only when two notes were created in the same minute.
 
 ## Shortcuts

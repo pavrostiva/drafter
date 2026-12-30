@@ -331,9 +331,46 @@ async function showTitle(fullName) {
   if (fullName === cur) { titleTs = ts; fitTitle(); }
 }
 
+/* ---------- reading position of every note ---------- */
+
+// Where each note was scrolled to and where its caret was, so coming back lands in the same place.
+const positions = new Map();
+let posTimer = 0;
+
+function rememberPos() {
+  if (!cur) return;
+  const v = editor.view;
+  positions.delete(cur);
+  positions.set(cur, { top: Math.round(v.scrollDOM.scrollTop), head: v.state.selection.main.head });
+  while (positions.size > 200) positions.delete(positions.keys().next().value);
+}
+
+function savePositions() {
+  rememberPos();
+  setState({ pos: Object.fromEntries(positions) });
+}
+
+function restorePos(name) {
+  const p = positions.get(name);
+  const v = editor.view;
+  if (!p || p.head > v.state.doc.length) { editor.toEnd(); return; }
+  v.dispatch({ selection: { anchor: p.head } });
+  const apply = () => { v.scrollDOM.scrollTop = p.top; };
+  apply();
+  requestAnimationFrame(apply);
+  setTimeout(apply, 120);
+}
+
+editor.addEventListener('scroll', () => {
+  clearTimeout(posTimer);
+  posTimer = setTimeout(savePositions, 1500);
+});
+window.addEventListener('blur', () => { if (cur) savePositions(); });
+
 async function openNote(name) {
   if (name === cur) { editor.focus(); return; }
   await flush();
+  savePositions();
   const prev = cur;
   cur = name;
   if (prev) invoke('drop_if_empty', { name: prev }).catch(() => {});
@@ -344,7 +381,7 @@ async function openNote(name) {
   updateChars();
   setState({ lastNote: name });
   editor.focus();
-  editor.toEnd();
+  restorePos(name);
   if (sideOpen()) refreshList();
   if (findOpen) updateFind(false);
   if (body.classList.contains('reading')) renderReader();
@@ -1430,6 +1467,7 @@ async function start() {
 
   info = await invoke('init');
   keys = { ...DEFAULT_KEYS, ...(info.state.keys || {}) };
+  for (const [k, v] of Object.entries(info.state.pos || {})) positions.set(k, v);
   applyFont();
   applyTheme(info.state.theme || 'auto', false);
   updateChars();
